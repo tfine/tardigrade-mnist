@@ -128,15 +128,19 @@ def make_coop_svg() -> Path:
     # Dashed connector from 3-core (134 us) <-> 1-core (402 us) and S1 (134 us, 99.68%) -> 3x (134 us, 99.87%)
     lines += [
         f'<line x1="{s1_x:.1f}" y1="{s1_y-10:.1f}" x2="{t3_3c_x:.1f}" y2="{t3_3c_y+20:.1f}" stroke="#ea580c" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arr-orange)"/>',
-        f'<line x1="{t3_3c_x+34:.1f}" y1="{t3_3c_y:.1f}" x2="{t3_1c_x-12:.1f}" y2="{t3_1c_y:.1f}" stroke="#0284c7" stroke-width="2.2" stroke-dasharray="5,4" marker-start="url(#arr-blue)"/>',
+        f'<line x1="{t3_3c_x+32:.1f}" y1="{t3_3c_y:.1f}" x2="{t3_1c_x-32:.1f}" y2="{t3_1c_y:.1f}" stroke="#0284c7" stroke-width="2.2" stroke-dasharray="5,4" marker-start="url(#arr-blue)" marker-end="url(#arr-blue)"/>',
         # S1 dot
         f'<circle cx="{s1_x:.1f}" cy="{s1_y:.1f}" r="8.5" fill="#ea580c" stroke="#fff" stroke-width="1.8"/>',
         f'<text x="{s1_x:.1f}" y="{s1_y+24:.1f}" font-size="12" font-weight="800" fill="#c2410c" text-anchor="middle">Tardigrade-S1 (1 core)</text>',
         f'<text x="{s1_x:.1f}" y="{s1_y+39:.1f}" font-size="11" font-weight="600" fill="#9a3412" text-anchor="middle">134 µs · 7.4 KB · 99.68%</text>',
-        # 1-core 3x S1-class dot
-        f'<circle cx="{t3_1c_x:.1f}" cy="{t3_1c_y:.1f}" r="8" fill="#0284c7" stroke="#fff" stroke-width="1.8"/>',
-        f'<text x="{t3_1c_x+12:.1f}" y="{t3_1c_y-14:.1f}" font-size="12.5" font-weight="800" fill="#0369a1">3× C99+NEON (1 core)</text>',
-        f'<text x="{t3_1c_x+12:.1f}" y="{t3_1c_y+2:.1f}" font-size="11.5" font-weight="700" fill="#0284c7">~402 µs · 99.87% unanimous</text>',
+        # 3-tardigrade mascot cluster at 1-core sequential (402 us, 99.87%)
+        f'<circle cx="{t3_1c_x:.1f}" cy="{t3_1c_y:.1f}" r="28" fill="#bae6fd" opacity="0.4"/>',
+        f'<circle cx="{t3_1c_x:.1f}" cy="{t3_1c_y:.1f}" r="6" fill="#0284c7" stroke="#fff" stroke-width="1.6"/>',
+        tardigrade_svg(t3_1c_x - 20, t3_1c_y - 12, scale=0.46, body="#60a5fa", leg="#3b82f6", stroke="#1e3a8a", crease="#1d4ed8", hi="#dbeafe", snout="#93c5fd", shadow="#bfdbfe"),
+        tardigrade_svg(t3_1c_x + 14, t3_1c_y - 14, scale=0.46, body="#38bdf8", leg="#0284c7", stroke="#0c4a6e", crease="#0369a1", hi="#e0f2fe", snout="#7dd3fc", shadow="#bae6fd"),
+        tardigrade_svg(t3_1c_x - 3, t3_1c_y - 2, scale=0.50),
+        f'<text x="{t3_1c_x+34:.1f}" y="{t3_1c_y-14:.1f}" font-size="12.5" font-weight="800" fill="#0369a1">3× C99+NEON (1 core)</text>',
+        f'<text x="{t3_1c_x+34:.1f}" y="{t3_1c_y+2:.1f}" font-size="11.5" font-weight="700" fill="#0284c7">~402 µs · 99.87% unanimous</text>',
         # 3-tardigrade mascot cluster at 3-core parallel (134 us, 99.87%)
         f'<circle cx="{t3_3c_x:.1f}" cy="{t3_3c_y:.1f}" r="28" fill="#bae6fd" opacity="0.4"/>',
         f'<circle cx="{t3_3c_x:.1f}" cy="{t3_3c_y:.1f}" r="6" fill="#0284c7" stroke="#fff" stroke-width="1.6"/>',
