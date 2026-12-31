@@ -3,144 +3,1223 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Tardigrade-MNIST: 3 AI Brains in One 32 KB L1 Cache</title>
+<title>Tardigrade-MNIST: Try Three Tiny 30 KB AI Brains Live on Your Device</title>
 <style>
   :root {
-    --bg: #0b1020; --card: #131a30; --card2: #192340; --text: #eef2ff;
-    --muted: #9aa7c7; --accent: #38bdf8; --green: #34d399; --amber: #fbbf24;
-    --red: #fb7185; --border: rgba(255,255,255,0.09);
+    --bg: #0b1020; --card: #131b31; --card2: #192442; --text: #f1f5f9;
+    --muted: #9eb0d2; --accent: #38bdf8; --green: #34d399; --amber: #fbbf24;
+    --red: #fb7185; --border: rgba(255,255,255,0.11);
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: radial-gradient(circle at top, #152042 0%, var(--bg) 60%); color: var(--text); line-height: 1.55; }
-  .wrap { max-width: 1000px; margin: 0 auto; padding: 36px 20px 64px; }
-  .badge { display: inline-block; padding: 4px 12px; border-radius: 999px; background: rgba(56,189,248,0.14);
-    color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
-  h1 { font-size: clamp(26px, 4.5vw, 42px); line-height: 1.12; margin: 14px 0 12px; }
-  .lead { font-size: 17px; color: var(--muted); max-width: 760px; margin-bottom: 28px; }
-  .grid { display: grid; gap: 18px; }
-  .g2 { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
-  .g3 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
-  .stat-num { font-size: 34px; font-weight: 800; line-height: 1.1; margin: 6px 0; }
-  .stat-lbl { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at 50% 0%, #172554 0%, var(--bg) 58%);
+    color: var(--text); line-height: 1.55;
+  }
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 28px 18px 68px; }
+  .local-bar {
+    display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    padding: 7px 14px; border-radius: 999px; background: rgba(52,211,153,0.13);
+    border: 1px solid rgba(52,211,153,0.35); color: #a7f3d0; font-size: 13px; font-weight: 600;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+  h1 { font-size: clamp(26px, 4.2vw, 40px); line-height: 1.15; margin: 14px 0 10px; letter-spacing: -0.02em; }
+  .lead { font-size: 17px; color: var(--muted); max-width: 800px; margin: 0 0 24px; }
+  .lead strong { color: var(--text); }
+
+  .playground {
+    display: grid; grid-template-columns: 320px 1fr; gap: 22px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 22px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.32);
+  }
+  @media (max-width: 780px) { .playground { grid-template-columns: 1fr; } }
+
+  .pad-col { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .pad-title { font-size: 14px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em; align-self: flex-start; }
+  canvas#draw-pad {
+    width: 266px; height: 266px; background: #050811; border: 2px solid rgba(56,189,248,0.45);
+    border-radius: 16px; cursor: crosshair; touch-action: none; box-shadow: inset 0 0 24px rgba(0,0,0,0.7);
+  }
+  .pad-hint { font-size: 12.5px; color: var(--muted); text-align: center; margin: 0; }
+  .preset-grid { display: flex; flex-wrap: wrap; gap: 7px; width: 100%; justify-content: center; }
+  button {
+    cursor: pointer; border: 1px solid var(--border); background: var(--card2); color: var(--text);
+    padding: 7px 11px; border-radius: 9px; font-weight: 600; font-size: 12.5px; transition: all 0.14s ease;
+  }
+  button:hover { border-color: var(--accent); background: rgba(56,189,248,0.16); }
+  button.active { background: rgba(56,189,248,0.22); border-color: var(--accent); color: var(--accent); }
+  button.warn-btn { border-color: rgba(251,191,36,0.38); color: #fde68a; }
+  button.danger-toggle {
+    width: 100%; padding: 10px 14px; font-size: 13.5px; border-radius: 11px;
+    border-color: rgba(251,113,133,0.45); background: rgba(251,113,133,0.11); color: #fecdd3;
+  }
+  button.danger-toggle.active {
+    background: rgba(251,113,133,0.28); border-color: var(--red); color: #fff;
+    box-shadow: 0 0 16px rgba(251,113,133,0.28);
+  }
+
+  .verdict-col { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
+  .verdict-banner {
+    border-radius: 15px; padding: 18px 20px; border: 1px solid var(--border);
+    background: var(--card2); display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .verdict-banner.good { border-color: rgba(52,211,153,0.5); background: rgba(16,185,129,0.12); }
+  .verdict-banner.split { border-color: rgba(251,191,36,0.55); background: rgba(245,158,11,0.13); }
+  .verdict-banner.refuse { border-color: rgba(251,113,133,0.55); background: rgba(244,63,94,0.13); }
+  .big-digit {
+    font-size: 54px; font-weight: 900; line-height: 1; min-width: 68px; text-align: center;
+    padding: 10px 14px; border-radius: 14px; background: rgba(0,0,0,0.28);
+  }
+  .verdict-title { font-size: 19px; font-weight: 800; margin: 0 0 4px; }
+  .verdict-sub { font-size: 13.8px; color: var(--muted); margin: 0; }
+
+  .brains-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 620px) { .brains-grid { grid-template-columns: 1fr; } }
+  .brain-card {
+    background: var(--card2); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+    display: flex; flex-direction: column; gap: 6px; position: relative;
+  }
+  .brain-card.sabotaged { border-color: var(--red); background: rgba(244,63,94,0.14); }
+  .brain-role { font-size: 13.5px; font-weight: 800; color: var(--text); }
+  .brain-desc { font-size: 12px; color: var(--muted); min-height: 34px; }
+  .brain-ans-row { display: flex; align-items: baseline; justify-content: space-between; margin-top: 4px; }
+  .brain-ans { font-size: 30px; font-weight: 900; }
+  .brain-size { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+
   .green { color: var(--green); } .amber { color: var(--amber); } .red { color: var(--red); } .blue { color: var(--accent); }
-  h2 { font-size: 21px; margin: 34px 0 10px; }
-  p.sub { color: var(--muted); margin-top: 0; margin-bottom: 16px; }
-  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
-  button { cursor: pointer; border: 1px solid var(--border); background: var(--card2); color: var(--text);
-    padding: 9px 15px; border-radius: 10px; font-weight: 600; font-size: 14px; }
-  button.active { background: rgba(56,189,248,0.2); border-color: var(--accent); color: var(--accent); }
-  button.danger.active { background: rgba(251,113,133,0.2); border-color: var(--red); color: var(--red); }
-  .digit-card { background: var(--card2); border: 1px solid var(--border); border-radius: 14px; padding: 15px; display: flex; flex-direction: column; gap: 12px; }
-  .digit-head { display: flex; gap: 14px; align-items: center; }
-  canvas.glyph { width: 84px; height: 84px; image-rendering: pixelated; border-radius: 10px; border: 1px solid var(--border); background: #000; }
-  .votes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
-  .vote-box { background: rgba(0,0,0,0.28); border-radius: 10px; padding: 8px 6px; border: 1px solid var(--border); font-size: 12px; }
-  .vote-val { font-size: 20px; font-weight: 800; margin-top: 2px; }
+
+  h2 { font-size: 22px; margin: 38px 0 8px; }
+  p.sec-sub { color: var(--muted); margin: 0 0 16px; font-size: 15px; }
+  .grid { display: grid; gap: 16px; }
+  .g3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .g2 { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; }
+  .stat-num { font-size: 32px; font-weight: 800; line-height: 1.1; margin: 6px 0; }
+  .stat-lbl { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
+
+  .sample-btn-card {
+    background: var(--card2); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+    display: flex; gap: 14px; align-items: center; cursor: pointer; transition: border-color 0.14s ease;
+  }
+  .sample-btn-card:hover { border-color: var(--accent); }
+  canvas.mini-glyph { width: 64px; height: 64px; image-rendering: pixelated; border-radius: 10px; background: #000; border: 1px solid var(--border); flex-shrink: 0; }
+
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
   th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
-  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
+  th { color: var(--muted); font-weight: 700; font-size: 12px; text-transform: uppercase; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <span class="badge">Tardigrade-MNIST • 29.3 KiB Total Weights</span>
-  <h1>Three Tiny AI Brains Inside One 32 KB L1 Cache</h1>
+  <div class="local-bar" id="local-bar">
+    <span class="dot"></span>
+    <span id="offline-msg">Running directly on your own device • 0 bytes sent to the cloud (works even with Wi-Fi turned off!)</span>
+  </div>
+
+  <h1>Three Tiny AI Brains Working as a Team</h1>
   <p class="lead">
-    All three public Tardigrade models (<strong>Pure 6.6 KB</strong> + <strong>S1 7.4 KB</strong> + <strong>S2-k3 16.0 KB</strong> = <strong>29,980 bytes</strong>)
-    fit together inside a single 32 KB CPU L1 cache—catching their own mistakes via disagreement and surviving a hacked peer.
+    Most AI relies on one giant black-box model that guesses confidently even when it shouldn’t.
+    Inside this single web page live <strong>three distinct, microscopic AI brains (30 KB total — smaller than one emoji image file)</strong>.
+    Draw any digit below to watch them vote, catch mistakes, and refuse blank or smudged inputs live on your screen.
   </p>
-  <div class="grid g3">
-    <div class="card"><div class="stat-lbl">3-Brain Total Weights</div><div class="stat-num blue">29.3 KiB</div><div>29,980 B (fits inside 32 KiB L1d)</div></div>
-    <div class="card"><div class="stat-lbl">Unanimous Agreement</div><div class="stat-num green" id="stat-unan">—</div><div id="stat-unan-sub">—</div></div>
-    <div class="card"><div class="stat-lbl">If 1 Brain Is Hacked</div><div class="stat-num amber" id="stat-byz">—</div><div>Single hacked brain collapses to <span id="stat-hack">—</span></div></div>
-  </div>
 
-  <h2>1. Adversarial Resilience: "What If One Brain Gets Hacked?"</h2>
-  <p class="sub">Toggle between healthy operation, a silently poisoned model, and a noise-spoofed sensor on 10,000 MNIST digits.</p>
-  <div class="card">
-    <div class="btn-row">
-      <button id="btn-clean" class="active" onclick="setByz('clean')">Healthy (All 3)</button>
-      <button id="btn-hack" class="danger" onclick="setByz('hack')">Attack A: S1 Poisoned</button>
-      <button id="btn-spoof" class="danger" onclick="setByz('spoof')">Attack B: S1 Fed Static Noise</button>
+  <!-- INTERACTIVE LIVE PLAYGROUND -->
+  <div class="playground">
+    <div class="pad-col">
+      <div class="pad-title">1. Draw Any Digit (0–9)</div>
+      <canvas id="draw-pad" width="280" height="280"></canvas>
+      <p class="pad-hint">Use your mouse or finger — or tap a quick test:</p>
+      <div class="preset-grid">
+        <button onclick="loadPreset('neat7')">Neat "7"</button>
+        <button onclick="loadPreset('tricky2')">Sloppy "2"</button>
+        <button onclick="loadPreset('split')">Messy "3"</button>
+        <button onclick="addStaticSnow()">+ TV Static</button>
+        <button class="warn-btn" onclick="clearPad()">Blank Page</button>
+        <button class="warn-btn" onclick="fillInkBlot()">Ink Smudge</button>
+      </div>
     </div>
-    <div id="byz-panel" class="grid g3" style="margin-top:12px;"></div>
+
+    <div class="verdict-col">
+      <div>
+        <div class="pad-title" style="margin-bottom:10px;">2. Live 3-Brain Jury Verdict</div>
+        <div class="verdict-banner" id="verdict-banner">
+          <div>
+            <div class="verdict-title" id="verdict-title">Initializing...</div>
+            <p class="verdict-sub" id="verdict-sub">Unpacking 30,102 bytes of AI memory inside your browser.</p>
+          </div>
+          <div class="big-digit" id="verdict-digit">—</div>
+        </div>
+      </div>
+
+      <div class="brains-grid">
+        <div class="brain-card" id="card-b1">
+          <div class="brain-role">Brain 1: Quick Glance</div>
+          <div class="brain-desc">Reads the raw picture directly without straightening it.</div>
+          <div class="brain-ans-row">
+            <span class="brain-ans blue" id="ans-b1">—</span>
+            <span class="brain-size">7.0 KB</span>
+          </div>
+        </div>
+        <div class="brain-card" id="card-b2">
+          <div class="brain-role" id="title-b2">Brain 2: Shape &amp; Tilt</div>
+          <div class="brain-desc" id="desc-b2">Straightens slanted handwriting and measures stroke shape.</div>
+          <div class="brain-ans-row">
+            <span class="brain-ans green" id="ans-b2">—</span>
+            <span class="brain-size">7.4 KB</span>
+          </div>
+        </div>
+        <div class="brain-card" id="card-b3">
+          <div class="brain-role">Brain 3: Loop &amp; Detail</div>
+          <div class="brain-desc">Inspects enclosed holes (like inside 8 or 0) and sharp corners.</div>
+          <div class="brain-ans-row">
+            <span class="brain-ans blue" id="ans-b3">—</span>
+            <span class="brain-size">15.7 KB</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <button id="btn-sabotage" class="danger-toggle" onclick="toggleSabotage()">
+          3. Stress Test: Click to Sabotage Brain #2 on Purpose (Currently Healthy)
+        </button>
+      </div>
+    </div>
   </div>
 
-  <h2>2. Real Handwritten Digits Where Tiny Brains Rescue Each Other</h2>
-  <p class="sub">Actual 28×28 MNIST test digits evaluated by all three models.</p>
+  <!-- REAL HANDWRITING EXAMPLES -->
+  <h2>Tap a Real Test Digit Where Tiny Brains Rescue Each Other</h2>
+  <p class="sec-sub">Click any real handwritten digit from the official 10,000-digit test set to load it into the live reader above.</p>
   <div id="samples-grid" class="grid g2"></div>
 
-  <h2>3. Messy Real-World Corruptions (10,000 Digits Each)</h2>
+  <!-- PLAIN-ENGLISH 10,000-DIGIT SCORECARD -->
+  <h2>What Happens Across All 10,000 Test Digits?</h2>
+  <p class="sec-sub">Why three tiny cooperating brains (30 KB total) are safer and more trustworthy than a single black-box guesser.</p>
+  <div class="grid g3">
+    <div class="card">
+      <div class="stat-lbl">When All 3 Brains Agree (99.5% of digits)</div>
+      <div class="stat-num green" id="stat-unan">—</div>
+      <div id="stat-unan-sub" style="font-size:13.5px;color:var(--muted);">—</div>
+    </div>
+    <div class="card">
+      <div class="stat-lbl">If 1 Brain Is Completely Sabotaged</div>
+      <div class="stat-num amber" id="stat-byz">—</div>
+      <div style="font-size:13.5px;color:var(--muted);">A solo sabotaged model drops to <strong id="stat-hack" class="red">—</strong>, while the 3-brain team outvotes it.</div>
+    </div>
+    <div class="card">
+      <div class="stat-lbl">Total Size of All 3 Brains</div>
+      <div class="stat-num blue">30.1 KB</div>
+      <div style="font-size:13.5px;color:var(--muted);">Smaller than a single emoji file — fits inside a phone chip's fastest 32 KB pocket memory.</div>
+    </div>
+  </div>
+
+  <h2>How the Team Handles Damaged or Messy Writing</h2>
+  <p class="sec-sub">Tested across 10,000 digits per damage type — without ever training on these corruptions.</p>
   <div class="card">
     <table>
-      <thead><tr><th>Corruption</th><th>Pure (6.6 KB)</th><th>S1 (7.4 KB)</th><th>S2-k3 (16.0 KB)</th><th>3-Brain Jury</th><th>Unanimous</th></tr></thead>
+      <thead>
+        <tr>
+          <th>Type of Messy Input</th>
+          <th>Brain 1 (7 KB)</th>
+          <th>Brain 2 (7 KB)</th>
+          <th>Brain 3 (16 KB)</th>
+          <th>3-Brain Team</th>
+          <th>When All 3 Agree</th>
+        </tr>
+      </thead>
       <tbody id="corr-tbody"></tbody>
     </table>
   </div>
 </div>
+
 <script>
-const DATA = {"total_weight_bytes": 29980, "single": {"pure": {"bytes": 6646, "errors": 44, "acc_pct": 99.56}, "s1": {"bytes": 7368, "errors": 33, "acc_pct": 99.67}, "s2": {"bytes": 15966, "errors": 38, "acc_pct": 99.62}}, "clean_jury": {"n": 10000, "unanimous_count": 9942, "unanimous_pct": 99.42, "unanimous_errors": 13, "unanimous_acc_pct": 99.8692, "disagreed_count": 58, "vote_all_errors": 29, "vote_all_acc_pct": 99.71, "fused_logodds_errors": 30, "fused_logodds_acc_pct": 99.7}, "byzantine": {"hacked_single_errors": 9999, "hacked_single_acc_pct": 0.01, "hacked_jury": {"n": 10000, "unanimous_count": 0, "unanimous_pct": 0.0, "unanimous_errors": 0, "unanimous_acc_pct": 100.0, "disagreed_count": 10000, "vote_all_errors": 33, "vote_all_acc_pct": 99.67, "fused_logodds_errors": 51, "fused_logodds_acc_pct": 99.49}, "spoofed_single_errors": 9032, "spoofed_single_acc_pct": 9.68, "spoofed_jury": {"n": 10000, "unanimous_count": 965, "unanimous_pct": 9.65, "unanimous_errors": 1, "unanimous_acc_pct": 99.8964, "disagreed_count": 9035, "vote_all_errors": 37, "vote_all_acc_pct": 99.63, "fused_logodds_errors": 51, "fused_logodds_acc_pct": 99.49}}, "corruptions": {"salt_pepper_10pct": {"pure_acc_pct": 89.71, "s1_acc_pct": 85.06, "s2_acc_pct": 85.84, "jury_fused_acc_pct": 91.22, "jury_unanimous_acc_pct": 98.0973, "jury_unanimous_pct": 77.26}, "occluded_6x6_hole": {"pure_acc_pct": 87.36, "s1_acc_pct": 93.08, "s2_acc_pct": 95.11, "jury_fused_acc_pct": 93.93, "jury_unanimous_acc_pct": 96.9049, "jury_unanimous_pct": 87.88}, "dim_ink_25pct": {"pure_acc_pct": 78.6, "s1_acc_pct": 89.45, "s2_acc_pct": 96.59, "jury_fused_acc_pct": 94.34, "jury_unanimous_acc_pct": 99.0552, "jury_unanimous_pct": 73.03}, "shifted_2px": {"pure_acc_pct": 98.77, "s1_acc_pct": 99.65, "s2_acc_pct": 99.64, "jury_fused_acc_pct": 99.69, "jury_unanimous_acc_pct": 99.8683, "jury_unanimous_pct": 98.69}}, "samples": [{"tag": "pure_fooled_jury_saves", "index": 1112, "true_label": 4, "pred_pure": 6, "pred_s1": 4, "pred_s2": 4, "pixels_u8": [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 211, 255, 155, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 128, 251, 254, 253, 80, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 151, 254, 254, 234, 39, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 94, 249, 254, 254, 160, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 40, 225, 254, 254, 200, 34, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 195, 254, 254, 253, 111, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 201, 254, 254, 254, 161, 0, 2, 114, 150, 38, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 172, 254, 254, 254, 169, 18, 0, 118, 254, 254, 199, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 9, 138, 254, 254, 254, 199, 19, 0, 69, 249, 254, 254, 200, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 161, 254, 254, 254, 241, 57, 0, 33, 216, 254, 254, 254, 137, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 77, 233, 254, 254, 243, 66, 0, 6, 168, 254, 254, 254, 254, 213, 88, 6, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 228, 254, 254, 244, 67, 0, 0, 121, 254, 254, 254, 254, 254, 254, 254, 155, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 46, 246, 254, 254, 95, 5, 5, 77, 245, 254, 254, 254, 254, 254, 254, 254, 225, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 43, 245, 254, 254, 254, 254, 254, 254, 254, 254, 254, 254, 254, 254, 254, 241, 95, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 204, 254, 254, 254, 254, 254, 254, 254, 254, 254, 254, 254, 189, 168, 51, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 30, 194, 254, 254, 254, 254, 254, 254, 254, 231, 167, 83, 1, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 5, 43, 220, 254, 254, 254, 254, 135, 21, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 187, 254, 254, 254, 176, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 211, 254, 254, 225, 72, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 91, 226, 165, 38, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]}, {"tag": "s1_fooled_jury_saves", "index": 447, "true_label": 4, "pred_pure": 4, "pred_s1": 9, "pred_s2": 4, "pixels_u8": [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 39, 155, 183, 253, 156, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 145, 244, 252, 252, 252, 225, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 45, 149, 249, 252, 252, 252, 252, 176, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 43, 233, 252, 252, 252, 252, 252, 239, 63, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 43, 144, 227, 253, 252, 252, 252, 252, 252, 212, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 179, 252, 252, 253, 229, 99, 231, 252, 252, 141, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 37, 186, 252, 252, 252, 253, 218, 202, 252, 252, 252, 239, 85, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 22, 145, 252, 252, 252, 252, 253, 252, 252, 252, 252, 252, 252, 225, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 47, 230, 252, 252, 252, 252, 252, 253, 252, 252, 252, 241, 140, 106, 95, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 50, 171, 252, 252, 252, 252, 252, 252, 253, 252, 252, 209, 25, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 51, 240, 253, 253, 253, 253, 253, 253, 253, 255, 253, 209, 92, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 107, 252, 252, 252, 252, 252, 184, 151, 252, 253, 252, 103, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 107, 252, 252, 178, 130, 26, 10, 14, 252, 253, 212, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 17, 39, 39, 8, 0, 0, 23, 215, 252, 215, 29, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 132, 252, 252, 99, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 30, 228, 249, 198, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 144, 252, 217, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 54, 252, 235, 39, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 54, 252, 225, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 26, 210, 225, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]}, {"tag": "disagreement_catches_error", "index": 447, "true_label": 4, "pred_pure": 4, "pred_s1": 9, "pred_s2": 4, "pixels_u8": [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 39, 155, 183, 253, 156, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 145, 244, 252, 252, 252, 225, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 45, 149, 249, 252, 252, 252, 252, 176, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 43, 233, 252, 252, 252, 252, 252, 239, 63, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 43, 144, 227, 253, 252, 252, 252, 252, 252, 212, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 179, 252, 252, 253, 229, 99, 231, 252, 252, 141, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 37, 186, 252, 252, 252, 253, 218, 202, 252, 252, 252, 239, 85, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 22, 145, 252, 252, 252, 252, 253, 252, 252, 252, 252, 252, 252, 225, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 47, 230, 252, 252, 252, 252, 252, 253, 252, 252, 252, 241, 140, 106, 95, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 50, 171, 252, 252, 252, 252, 252, 252, 253, 252, 252, 209, 25, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 51, 240, 253, 253, 253, 253, 253, 253, 253, 255, 253, 209, 92, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 107, 252, 252, 252, 252, 252, 184, 151, 252, 253, 252, 103, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 107, 252, 252, 178, 130, 26, 10, 14, 252, 253, 212, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 17, 39, 39, 8, 0, 0, 23, 215, 252, 215, 29, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 132, 252, 252, 99, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 30, 228, 249, 198, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 144, 252, 217, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 54, 252, 235, 39, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 54, 252, 225, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 26, 210, 225, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]}, {"tag": "unanimous_confident", "index": 0, "true_label": 7, "pred_pure": 7, "pred_s1": 7, "pred_s2": 7, "pixels_u8": [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 84, 185, 159, 151, 60, 36, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 222, 254, 254, 254, 254, 241, 198, 198, 198, 198, 198, 198, 198, 198, 170, 52, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 67, 114, 72, 114, 163, 227, 254, 225, 254, 254, 254, 250, 229, 254, 254, 140, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 17, 66, 14, 67, 67, 67, 59, 21, 236, 254, 106, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 83, 253, 209, 18, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 22, 233, 255, 83, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 129, 254, 238, 44, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 59, 249, 254, 62, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 133, 254, 187, 5, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 205, 248, 58, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 126, 254, 182, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 75, 251, 240, 57, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19, 221, 254, 166, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 203, 254, 219, 35, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 38, 254, 254, 77, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 31, 224, 254, 115, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 133, 254, 254, 52, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 61, 242, 254, 254, 52, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 121, 254, 254, 219, 40, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 121, 254, 207, 18, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]}]};
+const DATA = {"total_weight_bytes": 30102, "single": {"pure": {"bytes": 6986, "errors": 37, "acc_pct": 99.63}, "s1": {"bytes": 7368, "errors": 32, "acc_pct": 99.68}, "s2": {"bytes": 15748, "errors": 37, "acc_pct": 99.63}}, "clean_jury": {"n": 10000, "unanimous_count": 9949, "unanimous_pct": 99.49, "unanimous_errors": 12, "unanimous_acc_pct": 99.8794, "disagreed_count": 51, "vote_all_errors": 30, "vote_all_acc_pct": 99.7, "fused_logodds_errors": 28, "fused_logodds_acc_pct": 99.72}, "byzantine": {"hacked_single_errors": 10000, "hacked_single_acc_pct": 0.0, "hacked_jury": {"n": 10000, "unanimous_count": 0, "unanimous_pct": 0.0, "unanimous_errors": 0, "unanimous_acc_pct": 100.0, "disagreed_count": 10000, "vote_all_errors": 32, "vote_all_acc_pct": 99.68, "fused_logodds_errors": 39, "fused_logodds_acc_pct": 99.61}, "spoofed_single_errors": 9032, "spoofed_single_acc_pct": 9.68, "spoofed_jury": {"n": 10000, "unanimous_count": 961, "unanimous_pct": 9.61, "unanimous_errors": 0, "unanimous_acc_pct": 100.0, "disagreed_count": 9039, "vote_all_errors": 28, "vote_all_acc_pct": 99.72, "fused_logodds_errors": 33, "fused_logodds_acc_pct": 99.67}}, "corruptions": {"salt_pepper_10pct": {"pure_acc_pct": 95.66, "s1_acc_pct": 86.99, "s2_acc_pct": 89.45, "jury_fused_acc_pct": 95.66, "jury_unanimous_acc_pct": 99.3475, "jury_unanimous_pct": 81.23}, "occluded_6x6_hole": {"pure_acc_pct": 88.62, "s1_acc_pct": 93.16, "s2_acc_pct": 90.47, "jury_fused_acc_pct": 92.28, "jury_unanimous_acc_pct": 96.2399, "jury_unanimous_pct": 88.03}, "dim_ink_25pct": {"pure_acc_pct": 97.2, "s1_acc_pct": 88.78, "s2_acc_pct": 95.28, "jury_fused_acc_pct": 98.22, "jury_unanimous_acc_pct": 99.8003, "jury_unanimous_pct": 85.13}, "shifted_2px": {"pure_acc_pct": 97.63, "s1_acc_pct": 99.67, "s2_acc_pct": 99.64, "jury_fused_acc_pct": 99.71, "jury_unanimous_acc_pct": 99.9076, "jury_unanimous_pct": 97.44}}, "samples": [{"tag": "pure_fooled_jury_saves", "index": 321, "true_label": 2, "pred_pure": 7, "pred_s1": 2, "pred_s2": 2, "pixels_u8": [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16, 53, 143, 143, 254, 253, 253, 253, 229, 31, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 91, 213, 252, 252, 252, 253, 206, 212, 252, 252, 55, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 90, 243, 252, 235, 153, 106, 44, 13, 17, 244, 252, 145, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 10, 189, 192, 68, 9, 0, 0, 0, 0, 9, 243, 252, 59, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 124, 252, 216, 19, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 53, 243, 252, 111, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 123, 252, 237, 46, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 101, 252, 252, 102, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 177, 252, 222, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 49, 253, 252, 106, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 11, 177, 255, 187, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 107, 252, 245, 90, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 37, 241, 252, 129, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 158, 252, 252, 53, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 84, 252, 252, 156, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 122, 252, 252, 33, 0, 0, 0, 87, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 174, 252, 128, 3, 7, 89, 213, 67, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 231, 252, 146, 45, 210, 241, 118, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 149, 252, 252, 252, 253, 152, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21, 209, 252, 204, 81, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]}, {"tag": "s1_fooled_jury_saves", "index": 449, "true_label": 3, "pred_pure": 3, "pred_s1": 5, "pred_s2": 3, "pixels_u8": [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 122, 121, 77, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 254, 253, 249, 241, 241, 241, 241, 241, 241, 241, 242, 114, 108, 108, 178, 85, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 254, 253, 253, 253, 253, 253, 253, 253, 253, 253, 254, 253, 253, 253, 253, 199, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 104, 173, 173, 173, 194, 253, 253, 253, 253, 253, 254, 253, 253, 253, 253, 199, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 68, 253, 253, 253, 253, 253, 223, 186, 186, 143, 124, 42, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 96, 253, 253, 253, 250, 128, 35, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 13, 209, 253, 253, 235, 75, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 73, 248, 253, 253, 243, 161, 161, 98, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 124, 253, 253, 253, 253, 253, 254, 152, 147, 35, 14, 4, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 32, 120, 211, 253, 253, 253, 254, 253, 253, 253, 253, 165, 42, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 79, 134, 192, 254, 254, 254, 254, 254, 255, 169, 115, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 13, 132, 180, 253, 253, 253, 253, 245, 108, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 26, 54, 224, 253, 253, 253, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 60, 199, 253, 253, 253, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 100, 201, 158, 0, 0, 0, 0, 0, 0, 61, 68, 173, 240, 253, 253, 253, 218, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 20, 222, 253, 239, 96, 54, 54, 125, 188, 187, 247, 253, 253, 253, 253, 253, 243, 31, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 80, 247, 253, 253, 253, 253, 253, 253, 255, 253, 253, 253, 253, 245, 213, 199, 75, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 192, 233, 253, 253, 253, 253, 253, 255, 253, 243, 226, 121, 74, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 29, 205, 240, 240, 162, 107, 107, 107, 67, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]}, {"tag": "disagreement_catches_error", "index": 447, "true_label": 4, "pred_pure": 4, "pred_s1": 9, "pred_s2": 9, "pixels_u8": [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 39, 155, 183, 253, 156, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 145, 244, 252, 252, 252, 225, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 45, 149, 249, 252, 252, 252, 252, 176, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 43, 233, 252, 252, 252, 252, 252, 239, 63, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 43, 144, 227, 253, 252, 252, 252, 252, 252, 212, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 179, 252, 252, 253, 229, 99, 231, 252, 252, 141, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 37, 186, 252, 252, 252, 253, 218, 202, 252, 252, 252, 239, 85, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 22, 145, 252, 252, 252, 252, 253, 252, 252, 252, 252, 252, 252, 225, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 47, 230, 252, 252, 252, 252, 252, 253, 252, 252, 252, 241, 140, 106, 95, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 50, 171, 252, 252, 252, 252, 252, 252, 253, 252, 252, 209, 25, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 51, 240, 253, 253, 253, 253, 253, 253, 253, 255, 253, 209, 92, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 107, 252, 252, 252, 252, 252, 184, 151, 252, 253, 252, 103, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 107, 252, 252, 178, 130, 26, 10, 14, 252, 253, 212, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 17, 39, 39, 8, 0, 0, 23, 215, 252, 215, 29, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 132, 252, 252, 99, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 30, 228, 249, 198, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 144, 252, 217, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 54, 252, 235, 39, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 54, 252, 225, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 26, 210, 225, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]}, {"tag": "unanimous_confident", "index": 0, "true_label": 7, "pred_pure": 7, "pred_s1": 7, "pred_s2": 7, "pixels_u8": [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 84, 185, 159, 151, 60, 36, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 222, 254, 254, 254, 254, 241, 198, 198, 198, 198, 198, 198, 198, 198, 170, 52, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 67, 114, 72, 114, 163, 227, 254, 225, 254, 254, 254, 250, 229, 254, 254, 140, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 17, 66, 14, 67, 67, 67, 59, 21, 236, 254, 106, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 83, 253, 209, 18, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 22, 233, 255, 83, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 129, 254, 238, 44, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 59, 249, 254, 62, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 133, 254, 187, 5, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 205, 248, 58, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 126, 254, 182, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 75, 251, 240, 57, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19, 221, 254, 166, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 203, 254, 219, 35, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 38, 254, 254, 77, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 31, 224, 254, 115, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 133, 254, 254, 52, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 61, 242, 254, 254, 52, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 121, 254, 254, 219, 40, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 121, 254, 207, 18, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]}]};
+const WEIGHTS_B64 = {"pure": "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", "s1": "VEdJNFIwMDISMwAAyBwAAMUraixzLGEvYyx8KtEqliwvLSkqgSo4LIctrCpYKnswmXqXdne6hkmGiHdWRpWZl4iIq5pFq7WHiZVoqJmHeIiZeHhoqYh4ZnhlmraHyqvfp8lpq7h5eaZZqEdVVHZXZnqGqZt4d2d4qYqIaJaKmIqIqIi9d5mZiYmXiJeZmZuYqKqqeJiImLiqqpmpiJepqWq5dnl2iZh3eFZ2VniHireYiEhBFGQ0eJd3fWeZlniorKqZmbme27mtZWeHeHiXiHiImHeYiJiaeYhWeZh5iWmIl3maeHiYiIh5h4ZoiZZWRsXcq77Mi5dmdYW5qap5iZd4eHiIVmeoy8qcylq2hndGipV5iod3iKm66q/e63qaiIiJiYh3iYmIiIiZmKdWdpl4mXmYeXiHdniHd2d2mZmYiYhmWIaHiHmIZneIh2iWh5h4eYd4d3iYZ0V0lambemd2lohWRnWHiKmahlmphor+yoh3eXh3hoiIiImZmYiHhol2Z5eIiJmHh4mXh2l1iYmZh5iIqYmaSJVWioeZiIdoIkMjNZSIqqmZiGh1iJh3V5apanRXiZaaeHdll4mIiXdWirnKtV/YdZmZeYmYd4Z5mYmJeIh3d5l5d3aXmKqI2r3ezMzczK27qZiHeLaIiaZYh3eYh7l6eYd4l3qHiGeYiIeIZnZ4dZeKh3Z5eLp3a4NoiJiIh4eYmrrP/NyLeGZ2Z5V4iZd4qpmqmYp4q3mYmHqYmIh5ZXZVmGZlZYaWd2l3qZiaqnmbhEhZe4d4m0mWqIqKeGiJiaeKt5uqVWMkV6a7dlYliJhXaXWIaIdWI0JDFJSZmKiJmIiHeZeYmYh4d6mbmomJiJl4d3epmJqJl2qZh2aHdqdonLiLiriImqh6yWmah3mZiImXh5Z4mIlYhoXKdoqWVZdo/6maialYeaVpmVmoto36ZWeXhoqYeJhnl5qomVmnWLZnh5eYd1d2hneYd5aZqYmIiYh3yrysqhiEhZiIineGiHllmZiJh4mZqXhnRkZ1qJuqm5lpd2d3d4l4mJm6l2mHmZh4qnqHmZiIiYiZmIh5eHd4mYmIeKh2qqeZiYZlh6eYiGiJeFiGZpfKd3uGc0ZVqVqHhYtXdXRlqox1mamISHeYaMdZzeiMbae5x21YZnZpu8q8ZrqaR0dRd5eol2p3qqeJd4mKiYp0qod5l6eJiKd5ioZ5eYl4ipaJibeImaZ6raqaq2dYdWh2hYeZiIl5dqaImIZnipWrOFRFeLW7v+msd2dmd5Z4hmdmZVZWlohVd4VmiYh5enaJeJiYh6p6qIuHiJiJdmeWmFpld3d3mJiIqYqYh4mIioh3aJepuruqVlU0VYSJiIiJd1iImHmpd1eGRXRWmXiYdpmIh3eYmtrN3+l8mJh3aHeKiJmqeHiIZ4h4d4d2qZh4mWlmdnZmh4eHeYeYqZmaZ4iIqYiId3VHmah5l3iYmZmZh2mHh5epRoVmqpp5qqiKi6hViZeIeGh2iLipp87vvouYeIiYmYiHiJiJh4iJiIl4eGeYd4l2d2iZh5qKiIm4qahnmqdXaIipraiah1h4hoiIvbm7vHqZeIqIhSaYdHq4uK2s3Omr37yaqalomqh5Z2V2RDYjd3h2Z4WGh4hmZXeYZniKd5mIiKhomHeJd3d3moq5mKqoybq8aJZnWJaYiKd4VmmpqmmGiIioZ1eEZsiqeWqUZnZXi3eZiFZnl4moi3pndlmW+D/rc3uIZ0aFd3h3iKeYiWl3iaZ5i4iIiJiImZmZmXiIiHiHiIiIiHd2eId3iZiIiZiJiXiIdnd2aIZ4iJiIh4qZl3eoh4iImKqqunqIiImId4h4h9i/3dmciJiImXiHiIiImIiIiIiHiIiIOzzJOys8dTzWO+o7iDsbPCE8gjvPOwc8nDwhPFM8RDxdrsSuf7E/rdSt5bH2sHGt/bAmrEWtWaWHqCqqIa4KrSQqyii2Kn8pGC0aKsUoSCyFKqspECxCLFwpFSnVKbIpyCnOKY0qVCpVVoY2pZh3h4i4t3mHmH2bubdkZldXV4aWiamqh3eLSIRlV1eptkZUh3lnFnR2adu3jIuplmhmJ1VlOXl2lIiFZ5Z4acmZmHlVtll4hchGeamLiJiJqRxLkoapqHWodGd1a5lJhleofEaneWervH2HyZerzLyIWYl5mlqHR3dUgxWrIaKmi3lXdmSLozuoqZpGxXudmRV3hal7dnNnZKpUd1dacoa3p1t4d3mbl5dzeKpVaYlmWEZaQqWXaXS4iWmJiIh4OYJqpEert427iZiboliZmHdomnYjYXSniHaaiZc0VXNUZmVnmGdkZ2RZWKZWW6WoiMmImrhYnsdkd0d1gqd1WZeauqmJaXdYlVgSJxJmhohkRzZmZoZXlWlrlsqYeHqGZ4dXp4aKeIiFmXiXuZp2h5eYeJmGSFWqmGiIaIqGWWVXV1NWZ2dyF4WYqZqoZoeImJpnaJeYmKeJd2V4mYeKqIq4WHhKhHiZeEdlhmisuGR0acupaKaJeTOIqrxpYWeImFhYtXZ0mLppc5WnbGZmt5iYeXeraURmm4eLc5G5Sono85l3gmR3ZyIyS6x4dUaMteiIWol6tUWJiFZ5aLmJaJqop2Z3aJebxau0Wmd4dWdnpbjMTDIRg2a7m2lYlYZ4rIqDZIbLeHeYlpyGi5fIanc2NZSIeaaJl1hYhVaIdoqIdalmOVJXhmJpplp5lmiJdzZnkYWIp5m5Z5qni3dIhoh2l3eYe6iYeZhniqqqmmipiTiIeYdGhpeombmIZ1h4Y3Vohnh2WofJuDpWo6o3g1mYXHiGeYl5Y5eli7qpfImIiGmoZoaVmamIh7l5R5lGZVVnljmqqpl4WoVJpEeYWLmTSRclSaVHppuKt4g2VHhouMtpZRJoeJWINYiFp2mJaap2a5aFl5anmWZYSXRVaYWZuZraiLeaicVWfJRnWWd0h3lHWlaJcdepeqaXmGd4eGVGd5iJh4l6Z1eGtnuYOId4l2doV4aqmJqXdnZUZnZFeHRHhpmKSGOHZ3ermnZYJ5WIeEVWdmeIa7lpZYaHaXZhd4h1V0OZaGaYeFiqeHmXx6dlW8Z3d2hXhYiqiWtYaJeXp5q7t1iJeYdnd5pliXiEmnl4iZiIaZZVWpepeIimqIqXZ3hRhWeZpmaq67ubqK2taVaolop4KbZkWaZ2hkVXpqunVhSne5tptXqJlrnKeniXq4eJ1ndmdmd3ephlWJapp5eYhqmciLuHRmWGiGesesdomqmcinZoSFOKqHe7enV4pUaJlqiqaUV1c2ZmWGMjiIaYqngTkmirWHanqbuYVnh0ZqioeImKtqmozJmMh3aZl4dWhcmFdpqsmGcXgzFot4qXfFdJKDGZyZtXhXdmaalmRWaVR5h5usp4WIWpi5dllLlGV1YogUaZe2mImoppqnlWx5y6SkRnhZiLhGhps5rdSL20faeIp1uJmGl3dpWHY0ZlZmd2g1mKl2l3hlJYo3aLqoumaZptp4y3m6RURrisfIl2rIenFpZWKKiEqJhoczeneXZ4ylmYqHqqtneIhpVkWoWXeeEUWIaWuqnKXFd4mMmqhmyaXHiZlotWiLmXi6iKuniJp3qoaGl2eHakipqqymmYtHuGWKiYWptUVmaoyllewkZTGZNoicy6OWeV6c16h8ipiXqYeKhplqZym5inepaWenmbdZqop1eMd5ZoZpdnR7WVrJiqibd4N6SqmbnJnLliK2RiWbm3i5uZl5l2W6d0qUomSHVkSUZ1hpaYaql4dVVnh7u2SId3UleFF2Q0eKaamqmZh5mYiXdUNYana8y3mYqJqpqqqpinioi7i7Z3SER4p7hmd4dWV2NDIyKWe6dVSGdpmaqFa2d5tKv8urqWl3dJlYmMuImXyru5e2eXlYuamploKKh0uqqYeod2SYlGVJjLOxk7JzxKPFQ7TjwMOy88LTydO5k7XjzKOnc7AjwvPLI6hTuCO+g6S7TXtfWyLbHjtGG0FLXWs7+xSLO4tFu0H7Zesaaz5bAUt1S1lLPvs0gqLym5KREqWypEKpYr6yiGKbop/yi2KdQpVSo+KkUrRStqKgQqICr7KS0rlihHK2homJdIhniXp8pKZ6iniptEV3u6yGg3ZoJGd6qHh4zImpq5aJiZaZqod2pza2qLs3q2q2OpRqlq23d3iouWVst7Z4S/q7iEGIiJRpkUmJmXSqlHx2h7lpi4SHdpiJd5iXqZeTp3d1WKd1hWtYeVdXqXVXqnm3poZFZVm3RZNs2aqIqZuK1oazdlQ1dZuZbJaofLy5q2anTGeqyGi6mVuFZmp4inqphrWcmHmWZzWFiHqxRKhIuESmlJI3OFhIaLmIdoeLu4qIe0aIqJiqd3lZuLqXe0RXiXmWen6a28dUZjZpaYm5pmVWdEeIiqh3d3tnlmeLzJd8p3VJOHV5q3p3i5mrp5pombmKebapl4qIyYmEmFh3yJWGE2iIapq3l4FXh3h5mouZmXmLuqp4qIpme6qpWHi5dYyqlXrJmrrme0nJuIfZqIq5eVhoiNdmVVeKmWh3pnd8mdiWVZQXWDm4k4aKNWmKmZbYmXZmZoaUKmeZnLymiKyphrdoyMZ2iKiImZtoepiJlqZ4dmaHlYp4aGhneIh45mVJiWnHx3RZVXeKcYc4XIhqqJmXcqlIiniYk3pXm5uIlaiVeHhonJd3qbV0NWiZtqmJd6qoSZa3ZpZYmX23hkh4iJZURZqXmJhXhYVGN1l5m4qrpYh1dXeMTJeXi3iIdsmniISrqINYp5iGhXhJearHWnmKhmdopVioh1aSl3qnlqWLh5dKtaEaqZhKmbq45WVmeLpFh3iFm4ZIiqpph2iIaVSXmFiodXiJaWusppU6mYeph3iJh4h2hoiFp3WWpWqIqpaZU3ladZU2eXnLt7aIa4eZt6qquIh4e3eHllmKd6qImIhnimaZhYiJaqmLe8qneHiZiMqqiYeJV3Z1d3qJiJeYqIp5aXu4YYlmuFdopphHWruph4iIeJmIeYiIzamX1nl3d5hnrIfnlGVm3JEr/2nIubqLh4zFmXmZZp6Gc2ebp6zIVLo2moVom3rCWTm5MclmWKeGOYmIiZaZiEd4h7iHVnuXeYuIa3iGmLqWaKioZtlodrZqdoqZmJlZipiohIqGJHdnOZe5eTVplIqFMYpleGVZWJeKqcd3eXdK3YrLpah5e3id1plYp2asx4VkmFlEdUl4NaWXV1Z3eZJ5mZqWSFmZRpF5mXiKvHi3aM3al6gnh6WJirmpqae7qXqLmqeXmVhpenZ3p6pUN2pXi4iniG3KqGmIzXhYt4eciJiImGsrl5h4ilSWebo5qX2apppqcYpjNjtWxLZ0iUi4mHd6t6rJR4tElLdZl4d3mIiJqmZ7WXa1Z1aDo1ZIZqeXeHmZiYiFuHZbapeHuWaFLImpiWi4p5lDM3Obqre7l4d5l5aTa1aVpmlneYloh27XeLpXdk2pupi9lKMYaYqmpJdlV4t2aYmMtehlWFxoepllpLhXbaioWmeIUpV6todJiohoh4iJmJmLqaiLd5aYd4hYWJmcc6u4R2ezhphplqaZWJZ3h2aYd3JkWJppqFdVd2i4mZqFd8iJm3mpxkR8qYZpl4FYmZrKarqoqqSHl0h2aleYh6iauKiruJW5mWdqqXm2mZiIdniYepiNiqmHpsiHq0uNa5fVVnmae5q4Zap0eaWGqmepqsiKl0OVW7q4qHJlnYWpm5rKb4umlqVIloi0SSdpl6eHeo21STiIlVVGV3pWqnWpdlV1h1hpepmri1e3hIdIZ5mWVoVVd3mYaHl7qJmph3eq2FJYWKanRotLqXbHmBtmZrlGZohminuovLu5mnepZ7eHiZyMhYiIlUqqZ4qYeIqnN3Znh1V5mFWotVmnmbmJhnk2ZKZVmWdojKpqjKSmlF53mHeZiJiYiIeal3p3lLhla2q6uLd2m1ildyaKllqYbZh3h1KLqLmHqKqJR9qWeGZnbIzJi/vKuKe3ZWR3WWhndbt2SHeXhopoecvKhTp6YsurhomqeYqZl5lYlkZxVGmIVoiaZ8q7drd5qZqmiIdlaaiIipq4ZrmZq37bh8WFh3h2S4iM3XZWiVeJkYiHiIppiZiqs4qYN4iXxriGVGl1GGdoZKiUanZ3inRZiZmKd4NIZZl5eYiJqamYeZire4KpqYipiXiYd4iXiHmJqpmYl4dXl2eJh5qNdrOFZ2uoa5mnunhqeGdZqnl5mayWhlY4WYyZh3RlVomHW5eZinJ6qXWYnIdohliIeKlphpt2h1qlF4V4x6qZeJmGeXiYmId3pUhXWWaIVIdKmpd4mHmJl4eKp6ZZapOnqFmYZ4dlp3uZUnRTGoRzylZqvsilWJtnioeHR5iomlWpu2rYOayWeGiGany5p3ilaHqZi1SUiVdIh3iZp4eGaImZh5mJiLeHqHqKiJdnVWy3dVdWh4eHhneGhmRJWX14OySoa5nVaimWlZuYl6UoKXhGhny4eWSXi5l3tanNWYa4qYaZfWm7ldxLebZ2eYuFplqYuViKmsVmqWaay1hnmsFonEnJqXiKi4iqpnmG1jdnF3eHVIO4mYipd4dXVWV3qUhKaovIk4lGeplJpalcjMp1V1eJqZWrrJr1eVd3ipmlZEd8m4iqhHV1g2ZGR0m5lpWZx2RmiRSZy2qZmIlr53dmjEm1eEaJWSZ3uVesiHeYWIRnhmqnSLUYdnmFZpZmZ2iZeZuWZZU4e3l4Oqd6qIQ4uVZHlHqHy4jWSVl6eJuKmom5c2yzqTZ1e3e7pJp3SKhItmZ4uYVsx6tppHpXepvZd4a5pZh2hbqad6irk1+nSoemRll4V5Nn15t5iKmJd4d3iYd4imdYSJeHeVqJmZmpiWqWhJVHaVp5NNl1SId1WGRoq4i5p2iKeGaHqUeGt3liXIqaiXmoimFXq6qHlzl4imiKmJqXipmHZnZHSYiXs4hrm5eIiXh3qWlprtiHmZh4h4iIdneJqopVSph6p0R2uMtnupk0srkx16uaq6mGuHp7rLrKt5WVikaJqZe6hnjKl4SYtapLlpeoV5JniSerqKhmrHWoRSOEJXNYi0HYaZuDc4unaFIslsmTvGydp7hHhbhpaHZaeIqbuqp4p2hWlnylRJVkFldjOJdaaKyFaFV4mVabioi5iGZ5lqiFhZYXa6e6qneJqZeHqFipdouHZ3d0ZHhXVpuEholleZmFZZl8inWYaDmak4dbqZeVfIa2uppYh2iIiXiIiIhyI8EDwHPIc7EzwsPC47tDvGPFE8iDwNPIg7yDw7OzE81DyZPDg8bDsgPDM8iDvtPGau9rLSsRqyUK+3rjmy1a8Kto2wsrGrsfeuo7D3rFC0qLG5saOx5rDbs1qw6rF2sGAtwDBOLjkvTi1KKocvFSsRLAsudC2HK4ssGC5/K+AtcDKkL5AtUCuoKGUqGy6FLhot0ixHLHAsXDB+LUYtPDDyKUUsFyw1LYIs7iq+LRQtnC7IK58tnSuQLaUs8StNMY+GhTlmQpqVhvdnplhphj93t6d3VsF65H+HVdh5kVM8aBy+WnuFloGnirRZI51xSJd87G+6api9mJ+2pJepqSiqr/Z6g7oWnJhJg1/G2ZNnm/+XI188NF36lnl6e2+lxYiGiKGZh3qph5cZGGmNnU6on0i7aRvqpp56ae3nQcHn7YvZKXx2aJln4ZWRh+E4po91lp+pVUuFavs4pIebFEqTlKKUh1GY1pxnV/V5hqFpWFy5d4ZCqvFjW5mLdz+nqXhLGO5lFZdWQ39J63VekxzJTHVqhi/IyT1php9167wmSf2GhY97hJWox1VqMx+qvqq2eMFniYuc3nOVG2lhZ5KFiJs5ODYSx7aXWeGZib95qFpnNqRnJ5FZ/pmHiKFop2CtMynKL5y0grA9sUqhiy2VMSY0FTFgsX+z0TItr8myyjKNsRmxCrVSMcyxFCb/MUYxMKoMtFyr+iewtWAugLHJs08iP7Q7L4603SO+r/KklrACtWYmT7QXsHGrNbdGpCErTCdTLAEqUCizKuMrGinDKbwrHyt0Kv4p0yjDKuEqzSrPLIYstCrKKcEsEisuKkYrJysmKoMtkymPKVopQixULVgs3imaKQMqWiz0KmIpCSoPLA4qJyyWKmkrbyzmKlVKa8+PzVjFGnX6Nc5M5H54d/1YaJl0fdSMoXpPNHmUmrcxoiu/7niWt1WTafmNVoq5irj1hcZ6W72Km9M693yfozq5O/WonKV+ileK+FnqbJiMliuvje19lc0WSOrXqpe6Kf/G64g51zfWZ6/IWui2lnoZrJi8iacXmn6kJ6hYuMRZgVqEl6WMamiBeYR4jIlKWKmYePhrlUh47qqL5xt4nty62G/XGnlZ53/IfIhsZ1v1iNeNmaeVd8yX9Z3MxekU52doqXG6mMqXRUp2WPzOq0uVGSiMlquVxXv6iIkmGDt4RrO2vc9L8s2lhs7UfOiZYd1hc2s3Z6bE/ZVbWWmnZ7uNyK92d7lGmKvJvKYXi2FLVSyYdZqOQVxFR7Z3yfdYu8x05CtE6GqfpmloiXjf10uHh5p3aFaIash6Q3XvbtumnlKobPp1t9P6q5tYWIVK19+6nJw6emWSl/gnunplcxqImI20fsyI9Wxq512j1X/GOnSWdmr4jeZbt5N4iY4sG6g4J7EwPC0JLOuzGLK9L/Ew9jLkLXmv87F/r9EbFydXpVOp+y/aMx8wtK24rRMt1S+jLtuc4SMNmIMu7y3QMwwstS/5MDEApC2oLj0vmaC6pHIuZSxFsG8yYqUroCE9hT06PeU9JD3QPIo8gTwlPYQ9tjzgPEo9lD03PTM9HD2yPKc8bDzlPA48Lj3mPLc9kT3YPBo8HT3TPEM9pDwnPPw8zz2dPVU9Zj0oPXY9HD0cPbk8TD0cPXE9jDxiPJoxKS0RNIUuGDT5LzUwRDMULvgu+i14Lt8kPy/kLxUwYDSCNKor6i7uplkvjyy7LGgvxzBEM3Eh0SzOp7os4CnqK6kt+TE9MnsxKyZJMXwt1TA/M8su8jB5MXcwXTJNJ+grsCo0LN8sYyztLFUrdCtFLE8txV1VpNlVc7echpWZRbw4nFi8d4k3mXt2iIiWWZeKeZh3madpmnaJmYqYZ4eGmZyHd/+J2FfBqqxZfHRTm6dl3SeGR4mm3aWb6pnjaImpWniHSId5h6e1mHSIlsemlmlpaJiEl2mCZ6U2clVWn4bZ1suiZGUnWLiNyzWoi1mr1HWHh4mJeYaZhqmYiZp5iHV3d1mcipi3iXaIoZiIpqrKu2mpl6whlXl2xVdZqmdEecx0dXt7l4iHiHl4mYiId4eJmKdqeGeHuIl5eHeZiEuJeGhWeWRmNmKGiIqrdmGXZLZ3h9pG27iHmYmIepiZh2iIl2d4iHqFiZqah6g6qph4p6mHmYts56uZpZWHa3F2eWa8mXZWmLuXg6hra2iFaHiXmXiJmJmYiHh5iHp4h2lZmJh4mZmGq1docltmu1V1bWNmdoQijIq4l2ftdXF2lHbMeaiYqZiZipdmmWeVl0iYaXaKqKmItpiWeYN4yGs3I3Y4N1sqycxHq7KG3YJXm09oRDhoh4iYmXqJWIaoqniZiXWmqHaHmomZl4Z5m2lciGa7V5NFVb17yZqHlIXItYNUV1SG100mtleIipiYiZp4iHd6mHeYeJh4p2anmXqId4h5/Il0pnWrdnaZaFiKaqu8e2mLd5gzQYZUrHeZeYeYdoqYiJiZiXiHlnp1iYmZeJWVZnZ4eGqomqisFSThJvYu2Sp7KUelr6x0pV6u", "s2": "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"};
+
+// ============================================================================
+// Exact Local Browser AI Engine (Unpacks the real 30,102 bytes of 4-bit brains)
+// ============================================================================
+const NF4 = new Float32Array([
+  -1.0, -0.6961928009986877, -0.5250730514526367, -0.39491748809814453,
+  -0.28444138169288635, -0.18477343022823334, -0.09105003625154495, 0.0,
+  0.07958029955625534, 0.16093020141124725, 0.24611230194568634, 0.33791524171829224,
+  0.44070982933044434, 0.5626170039176941, 0.7229568362236023, 1.0
+]);
+const KG1_0 = [6.2767028809e-2, 2.4468566477e-1, 3.8509467244e-1, 2.4468566477e-1, 6.2767028809e-2];
+const KG1_1 = [-1.1386311054e-1, -2.2193714976e-1, 0.0, 2.2193714976e-1, 1.1386311054e-1];
+const KG1_2 = [1.4962284267e-1, -2.0633582026e-2, -3.4929224849e-1, -2.0633582026e-2, 1.4962284267e-1];
+const KG2_0 = [2.7630548924e-2, 6.6282242537e-2, 1.2383153290e-1, 1.8017381430e-1, 2.0416368544e-1, 1.8017381430e-1, 1.2383153290e-1, 6.6282242537e-2, 2.7630548924e-2];
+const KG2_1 = [-2.7630548924e-2, -4.9711681902e-2, -6.1915766448e-2, -4.5043453574e-2, 0.0, 4.5043453574e-2, 6.1915766448e-2, 4.9711681902e-2, 2.7630548924e-2];
+const KG2_2 = [2.0722910762e-2, 2.0713200793e-2, 0.0, -3.3782590181e-2, -5.1040921360e-2, -3.3782590181e-2, 0.0, 2.0713200793e-2, 2.0722910762e-2];
+
+function b64ToBytes(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+function fp16(h) {
+  const s = (h & 0x8000) ? -1.0 : 1.0, e = (h >> 10) & 0x1f, m = h & 0x03ff;
+  if (e === 0) return m === 0 ? s * 0.0 : s * Math.pow(2, -14) * (m / 1024.0);
+  if (e === 31) return m === 0 ? s * Infinity : NaN;
+  return s * Math.pow(2, e - 15) * (1.0 + m / 1024.0);
+}
+
+function unpackBlob(buf, specs) {
+  const magic = String.fromCharCode(...buf.subarray(0, 8));
+  const isInt4 = magic === "TGI4R002", isNf32 = magic === "TGN4G032", isNf64 = magic === "TGN4G064";
+  if (!isInt4 && !isNf32 && !isNf64) throw new Error("Tampered weight header");
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  const hdrParams = dv.getUint32(8, true), hdrBytes = dv.getUint32(12, true);
+  if (hdrBytes !== buf.length) throw new Error("Truncated weight file");
+  const gs = isNf64 ? 64 : 32;
+  let pos = 16, tot = 0;
+  const T = {};
+  for (const [name, kind, rows, cols] of specs) {
+    const nEl = rows * cols, out = new Float32Array(nEl);
+    if (kind === 1) {
+      for (let i = 0; i < nEl; i++) {
+        const v = fp16(dv.getUint16(pos + i * 2, true));
+        if (!Number.isFinite(v)) throw new Error("Corrupted FP16");
+        out[i] = v;
+      }
+      pos += nEl * 2;
+    } else if (isInt4) {
+      const nb = (nEl + 1) >> 1, scB = pos, pkB = pos + rows * 2;
+      for (let r = 0; r < rows; r++) {
+        const sc = Math.fround(fp16(dv.getUint16(scB + r * 2, true)));
+        if (!Number.isFinite(sc)) throw new Error("Corrupted scale");
+        for (let c = 0; c < cols; c++) {
+          const idx = r * cols + c, b = buf[pkB + (idx >> 1)];
+          const nib = (idx & 1) ? ((b >> 4) & 0x0f) : (b & 0x0f);
+          out[idx] = Math.fround((nib - 8) * sc);
+        }
+      }
+      pos += rows * 2 + nb;
+    } else {
+      const ng = Math.floor((nEl + gs - 1) / gs), nb = (nEl + 1) >> 1, scB = pos, pkB = pos + ng * 2;
+      for (let i = 0; i < nEl; i++) {
+        let sc = Math.fround(fp16(dv.getUint16(scB + Math.floor(i / gs) * 2, true)));
+        if (!Number.isFinite(sc)) throw new Error("Corrupted scale");
+        if (sc < 1e-7) sc = 1e-7;
+        const b = buf[pkB + (i >> 1)], nib = (i & 1) ? ((b >> 4) & 0x0f) : (b & 0x0f);
+        out[i] = Math.fround(NF4[nib] * sc);
+      }
+      pos += ng * 2 + nb;
+    }
+    T[name] = out; tot += nEl;
+  }
+  if (pos !== buf.length || tot !== hdrParams) throw new Error("Weight size mismatch");
+  return T;
+}
+
+// Exact 28x28 parameter-free geometry extraction matching tardigrade_c99.c
+function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+function minmod(a, b) { return (a * b <= 0) ? 0.0 : (Math.abs(a) < Math.abs(b) ? a : b); }
+function px0(img, r, c) { return (r < 0 || r >= 28 || c < 0 || c >= 28) ? 0.0 : img[r * 28 + c]; }
+
+function sampleBicubic(img, rf, cf) {
+  if (rf < -1.0 || rf > 28.0 || cf < -1.0 || cf > 28.0) return 0.0;
+  const r0 = Math.floor(rf), c0 = Math.floor(cf), tr = rf - r0, tc = cf - c0;
+  const tr2 = tr * tr, tr3 = tr2 * tr, tc2 = tc * tc, tc3 = tc2 * tc;
+  const wr = [-0.5*tr + tr2 - 0.5*tr3, 1.0 - 2.5*tr2 + 1.5*tr3, 0.5*tr + 2.0*tr2 - 1.5*tr3, -0.5*tr2 + 0.5*tr3];
+  const wc = [-0.5*tc + tc2 - 0.5*tc3, 1.0 - 2.5*tc2 + 1.5*tc3, 0.5*tc + 2.0*tc2 - 1.5*tc3, -0.5*tc2 + 0.5*tc3];
+  let acc = 0.0;
+  for (let dr = -1; dr <= 2; dr++) {
+    const rr = r0 + dr;
+    if (rr < 0 || rr >= 28) continue;
+    let ra = 0.0;
+    for (let dc = -1; dc <= 2; dc++) ra += wc[dc + 1] * px0(img, rr, c0 + dc);
+    acc += wr[dr + 1] * ra;
+  }
+  return clamp(acc, 0.0, 1.0);
+}
+
+function convRows(inp, k, rad) {
+  const out = new Float32Array(784);
+  for (let r = 0; r < 28; r++) {
+    for (let c = 0; c < 28; c++) {
+      let s = 0.0;
+      for (let d = -rad; d <= rad; d++) {
+        const cc = c + d;
+        if (cc >= 0 && cc < 28) s += inp[r * 28 + cc] * k[d + rad];
+      }
+      out[r * 28 + c] = s;
+    }
+  }
+  return out;
+}
+
+function convCols(inp, k, rad) {
+  const out = new Float32Array(784);
+  for (let r = 0; r < 28; r++) {
+    for (let c = 0; c < 28; c++) {
+      let s = 0.0;
+      for (let d = -rad; d <= rad; d++) {
+        const rr = r + d;
+        if (rr >= 0 && rr < 28) s += inp[rr * 28 + c] * k[d + rad];
+      }
+      out[r * 28 + c] = s;
+    }
+  }
+  return out;
+}
+
+function edt1d(f, d, n) {
+  const v = new Int32Array(28), z = new Float32Array(29);
+  let k = 0; v[0] = 0; z[0] = -1e20; z[1] = 1e20;
+  for (let q = 1; q < n; q++) {
+    const fq = f[q] + q * q;
+    while (true) {
+      const vk = v[k], s = (fq - (f[vk] + vk * vk)) / (2 * (q - vk));
+      if (s <= z[k]) {
+        if (--k < 0) { k = 0; v[0] = q; z[0] = -1e20; z[1] = 1e20; break; }
+      } else {
+        ++k; v[k] = q; z[k] = s; z[k + 1] = 1e20; break;
+      }
+    }
+  }
+  k = 0;
+  for (let q = 0; q < n; q++) {
+    while (z[k + 1] < q) k++;
+    const diff = q - v[k];
+    d[q] = diff * diff + f[v[k]];
+  }
+}
+
+function edt2d(mask) {
+  const INF = 1e6, tmp = new Float32Array(784), out = new Float32Array(784);
+  const fin = new Float32Array(28), fout = new Float32Array(28);
+  for (let c = 0; c < 28; c++) {
+    let anyZero = false;
+    for (let r = 0; r < 28; r++) { const m = mask[r * 28 + c]; fin[r] = m ? INF : 0.0; if (m === 0) anyZero = true; }
+    if (!anyZero) { for (let r = 0; r < 28; r++) tmp[r * 28 + c] = INF; }
+    else { edt1d(fin, fout, 28); for (let r = 0; r < 28; r++) tmp[r * 28 + c] = fout[r]; }
+  }
+  for (let r = 0; r < 28; r++) {
+    edt1d(tmp.subarray(r * 28, r * 28 + 28), fout, 28);
+    for (let c = 0; c < 28; c++) {
+      const d2 = fout[c];
+      out[r * 28 + c] = (d2 > 0.0 && d2 < 1e5) ? Math.sqrt(d2) : 0.0;
+    }
+  }
+  return out;
+}
+
+function dialHomology(canon) {
+  const head = new Int16Array(256).fill(-1), next = new Int16Array(784).fill(-1);
+  const settled = new Uint8Array(784), B = new Float32Array(784);
+  for (let r = 0; r < 28; r++) {
+    for (let c = 0; c < 28; c++) {
+      const idx = r * 28 + c;
+      if (r === 0 || r === 27 || c === 0 || c === 27) {
+        const v = clamp(canon[idx], 0.0, 1.0), bk = Math.floor(v * 255.0 + 0.5);
+        B[idx] = v; next[idx] = head[bk]; head[bk] = idx;
+      } else B[idx] = 2.0;
+    }
+  }
+  const dr4 = [-1, 1, 0, 0], dc4 = [0, 0, -1, 1];
+  for (let bk = 0; bk < 256; bk++) {
+    while (head[bk] !== -1) {
+      const u = head[bk]; head[bk] = next[u];
+      if (settled[u]) continue;
+      settled[u] = 1;
+      const ur = Math.floor(u / 28), uc = u % 28, bu = B[u];
+      for (let d = 0; d < 4; d++) {
+        const vr = ur + dr4[d], vc = uc + dc4[d];
+        if (vr < 0 || vr >= 28 || vc < 0 || vc >= 28) continue;
+        const v = vr * 28 + vc;
+        if (settled[v]) continue;
+        const cand = Math.max(bu, clamp(canon[v], 0.0, 1.0));
+        if (cand + 1e-7 < B[v]) {
+          B[v] = cand;
+          const nbk = clamp(Math.floor(cand * 255.0 + 0.5), bk, 255);
+          next[v] = head[nbk]; head[nbk] = v;
+        }
+      }
+    }
+  }
+  const hole = new Float32Array(784);
+  for (let r = 1; r < 27; r++) {
+    for (let c = 1; c < 27; c++) {
+      const i = r * 28 + c, nb = Math.min(B[i - 28], B[i + 28], B[i - 1], B[i + 1]);
+      const cand = Math.max(nb, canon[i]);
+      if (cand < B[i]) B[i] = cand;
+    }
+  }
+  for (let i = 0; i < 784; i++) hole[i] = Math.max(0.0, B[i] - canon[i]);
+  return hole;
+}
+
+function extractGeometry(raw784, deskewStrength, canonMode, includeHomology) {
+  const src = new Float32Array(784);
+  let vmax = 0.0, vmin = 1e9;
+  for (let i = 0; i < 784; i++) {
+    let v = raw784[i];
+    if (!Number.isFinite(v)) return { status: 2 };
+    if (v < 0.0) v = 0.0;
+    src[i] = v;
+    if (v > vmax) vmax = v;
+    if (v < vmin) vmin = v;
+  }
+  if (vmax < 1e-4) return { status: 3 }; // Blank canvas!
+  if (vmin >= 0.95 * vmax && vmax >= 0.95) return { status: 4 }; // Solid saturated smudge!
+  for (let i = 0; i < 784; i++) src[i] /= vmax;
+
+  const invHalf = 2.0 / 27.0;
+  let m00 = 0, mx = 0, my = 0;
+  for (let r = 0; r < 28; r++) {
+    const y = r * invHalf - 1.0;
+    for (let c = 0; c < 28; c++) {
+      const v = src[r * 28 + c];
+      if (v > 0) { m00 += v; mx += v * (c * invHalf - 1.0); my += v * y; }
+    }
+  }
+  if (m00 < 1e-4) m00 = 1e-4;
+  const cx = mx / m00, cy = my / m00;
+  let mu20 = 0, mu11 = 0, mu02 = 0, mb = 0, mxb = 0, myb = 0;
+  for (let r = 0; r < 28; r++) {
+    const y = r * invHalf - 1.0, dy = y - cy;
+    for (let c = 0; c < 28; c++) {
+      const v = src[r * 28 + c];
+      if (v <= 0) continue;
+      const x = c * invHalf - 1.0, dx = x - cx;
+      mu20 += v * dx * dx; mu11 += v * dx * dy; mu02 += v * dy * dy;
+      if (y > cy - 0.05) { mb += v; mxb += v * x; myb += v * y; }
+    }
+  }
+  mu20 /= m00; mu11 /= m00; mu02 /= m00;
+  let botShear = 0.0;
+  if (mb > 1e-3) {
+    const cxb = mxb / mb, cyb = myb / mb;
+    let b11 = 0, b02 = 0;
+    for (let r = 0; r < 28; r++) {
+      const y = r * invHalf - 1.0;
+      if (y <= cy - 0.05) continue;
+      const dyb = y - cyb;
+      for (let c = 0; c < 28; c++) {
+        const v = src[r * 28 + c];
+        if (v > 0) { const dxb = (c * invHalf - 1.0) - cxb; b11 += v * dxb * dyb; b02 += v * dyb * dyb; }
+      }
+    }
+    botShear = clamp((b11 / mb) / ((b02 / mb) + 2e-3), -0.85, 0.85);
+  }
+  const rawShear = clamp(mu11 / (mu02 + 2e-3), -0.85, 0.85);
+  let effRawShear = rawShear;
+  if (canonMode === 2) {
+    if (rawShear > 0) effRawShear = minmod(rawShear, botShear);
+    else if (botShear > 0.05) effRawShear = 0.0;
+  }
+  const shear = canonMode === 1 ? 0.0 : effRawShear * deskewStrength;
+  const mu20d = Math.max(1e-4, mu20 - 2.0 * shear * mu11 + shear * shear * mu02);
+  const stdX = Math.sqrt(mu20d), stdY = Math.sqrt(Math.max(1e-4, mu02));
+  const scale = canonMode === 1 ? 1.0 : clamp(Math.max(stdX, stdY) / 0.40, 0.35, 2.40);
+  const ecx = canonMode === 1 ? 0.0 : cx, ecy = canonMode === 1 ? 0.0 : cy;
+
+  const canon = new Float32Array(784);
+  if (canonMode === 1) canon.set(src);
+  else {
+    let cmax = 0.0;
+    for (let r = 0; r < 28; r++) {
+      const ry = r * invHalf - 1.0, syPx = (ecy + scale * ry + 1.0) * 13.5, sxBase = ecx + scale * shear * ry;
+      for (let c = 0; c < 28; c++) {
+        const v = sampleBicubic(src, syPx, (sxBase + scale * (c * invHalf - 1.0) + 1.0) * 13.5);
+        canon[r * 28 + c] = v;
+        if (v > cmax) cmax = v;
+      }
+    }
+    if (cmax > 1e-4) for (let i = 0; i < 784; i++) canon[i] /= cmax;
+  }
+
+  const rn = new Float32Array(784), rs = new Float32Array(784), rw = new Float32Array(784), re = new Float32Array(784);
+  const rnw = new Float32Array(784), rse = new Float32Array(784), rne = new Float32Array(784), rsw = new Float32Array(784);
+  for (let r = 0; r < 28; r++) {
+    for (let c = 0; c < 28; c++) {
+      const i = r * 28 + c, v = canon[i];
+      rn[i] = (r > 0 && rn[i - 28] > v) ? rn[i - 28] : v;
+      rw[i] = (c > 0 && rw[i - 1] > v) ? rw[i - 1] : v;
+      rnw[i] = (r > 0 && c > 0 && rnw[i - 29] > v) ? rnw[i - 29] : v;
+    }
+    for (let c = 27; c >= 0; c--) {
+      const i = r * 28 + c, v = canon[i];
+      re[i] = (c < 27 && re[i + 1] > v) ? re[i + 1] : v;
+      rne[i] = (r > 0 && c < 27 && rne[i - 27] > v) ? rne[i - 27] : v;
+    }
+  }
+  for (let r = 27; r >= 0; r--) {
+    for (let c = 27; c >= 0; c--) {
+      const i = r * 28 + c, v = canon[i];
+      rs[i] = (r < 27 && rs[i + 28] > v) ? rs[i + 28] : v;
+      rse[i] = (r < 27 && c < 27 && rse[i + 29] > v) ? rse[i + 29] : v;
+    }
+    for (let c = 0; c < 28; c++) {
+      const i = r * 28 + c, v = canon[i];
+      rsw[i] = (r < 27 && c > 0 && rsw[i + 27] > v) ? rsw[i + 27] : v;
+    }
+  }
+
+  const fields = new Float32Array(20 * 784);
+  let loopSum = 0, loopTop = 0, loopBot = 0;
+  for (let r = 0; r < 28; r++) {
+    const y = r * invHalf - 1.0;
+    for (let c = 0; c < 28; c++) {
+      const i = r * 28 + c, v = canon[i], bg = 1.0 - v;
+      const arr = [rn[i], rs[i], rw[i], re[i], rnw[i], rse[i], rne[i], rsw[i]];
+      let m1 = 1e9, m2 = 1e9, rsum = 0;
+      for (let k = 0; k < 8; k++) { const a = arr[k]; rsum += a; if (a < m1) { m2 = m1; m1 = a; } else if (a < m2) m2 = a; }
+      const l7 = bg * m2;
+      fields[0 * 784 + i] = v; fields[1 * 784 + i] = bg * m1; fields[2 * 784 + i] = l7; fields[3 * 784 + i] = bg * rsum * 0.125;
+      fields[4 * 784 + i] = bg * (1.0 - arr[0]) * Math.min(arr[1], arr[2], arr[3]);
+      fields[5 * 784 + i] = bg * (1.0 - arr[1]) * Math.min(arr[0], arr[2], arr[3]);
+      fields[6 * 784 + i] = bg * (1.0 - arr[3]) * Math.min(arr[0], arr[1], arr[2]);
+      fields[7 * 784 + i] = bg * (1.0 - arr[2]) * Math.min(arr[0], arr[1], arr[3]);
+      loopSum += l7; if (y < 0.05) loopTop += l7; if (y > -0.05) loopBot += l7;
+    }
+  }
+
+  const t0 = convRows(canon, KG1_0, 2), t1 = convRows(canon, KG1_1, 2), t2 = convRows(canon, KG1_2, 2);
+  const ix = convCols(t1, KG1_0, 2), iy = convCols(t0, KG1_1, 2), ixx = convCols(t2, KG1_0, 2), ixy = convCols(t1, KG1_1, 2), iyy = convCols(t0, KG1_2, 2);
+  const rd1 = new Float32Array(784), dt1 = new Float32Array(784), oc1 = new Float32Array(784), os1 = new Float32Array(784), cv1 = new Float32Array(784);
+  let r1Max = 1e-3, gMax = 1e-3;
+  for (let i = 0; i < 784; i++) {
+    const gx = ix[i], gy = iy[i], fxx = ixx[i], fxy = ixy[i], fyy = iyy[i];
+    const tr = fxx + fyy, df = fxx - fyy, disc = Math.sqrt(df * df + 4 * fxy * fxy + 1e-8);
+    const l1 = 0.5 * (tr - disc), l2 = 0.5 * (tr + disc), rd = Math.max(0.0, -l1);
+    rd1[i] = rd; dt1[i] = l1 * l2; oc1[i] = rd * (df / disc); os1[i] = rd * (2 * fxy / disc);
+    const g2 = gx * gx + gy * gy, gm = Math.sqrt(g2 + 1e-12), den = g2 + 0.02;
+    const num = gx * gx * fyy - 2 * gx * gy * fxy + gy * gy * fxx;
+    cv1[i] = Math.tanh((num / (den * Math.sqrt(den))) * 0.5) * Math.sqrt((g2 + 1e-12) / (g2 + 0.015));
+    if (rd > r1Max) r1Max = rd;
+    if (gm > gMax) gMax = gm;
+  }
+  const ir1 = 1.0 / r1Max, ig = 1.0 / gMax, tir1Sq = 2.0 * ir1 * ir1;
+  for (let i = 0; i < 784; i++) {
+    fields[8 * 784 + i] = rd1[i] * ir1; fields[9 * 784 + i] = Math.tanh(dt1[i] * tir1Sq);
+    fields[10 * 784 + i] = oc1[i] * ir1; fields[11 * 784 + i] = os1[i] * ir1;
+    fields[12 * 784 + i] = ix[i] * ig; fields[13 * 784 + i] = iy[i] * ig; fields[14 * 784 + i] = cv1[i] * 0.7;
+  }
+
+  const u0 = convRows(canon, KG2_0, 4), u1 = convRows(canon, KG2_1, 4), u2 = convRows(canon, KG2_2, 4);
+  const jxx = convCols(u2, KG2_0, 4), jxy = convCols(u1, KG2_1, 4), jyy = convCols(u0, KG2_2, 4);
+  const rd2 = new Float32Array(784);
+  let r2Max = 1e-3;
+  for (let i = 0; i < 784; i++) {
+    const tr = jxx[i] + jyy[i], df = jxx[i] - jyy[i], disc = Math.sqrt(df * df + 4 * jxy[i] * jxy[i] + 1e-8);
+    const rd = Math.max(0.0, 0.5 * (disc - tr));
+    rd2[i] = rd; if (rd > r2Max) r2Max = rd;
+  }
+  for (let i = 0; i < 784; i++) fields[15 * 784 + i] = rd2[i] / r2Max;
+
+  let holeMass = 0, holePeak = 0, holeTop = 0, holeBot = 0, holeMy = 0, holeMy2 = 0, holeCnt = 0;
+  if (includeHomology) {
+    const hole = dialHomology(canon);
+    fields.set(hole, 16 * 784);
+    for (let r = 0; r < 28; r++) {
+      const y = r * invHalf - 1.0;
+      for (let c = 0; c < 28; c++) {
+        const hv = hole[r * 28 + c];
+        if (hv > 1e-4) {
+          holeMass += hv; if (hv > holePeak) holePeak = hv;
+          if (y < 0) holeTop += hv; else holeBot += hv;
+          holeMy += hv * y; holeMy2 += hv * y * y;
+        }
+        if (hv > 0.18 && r >= 2 && r < 26 && c >= 2 && c < 26) {
+          let isMax = true;
+          for (let dr = -2; dr <= 2 && isMax; dr++) {
+            for (let dc = -2; dc <= 2; dc++) {
+              if (dr === 0 && dc === 0) continue;
+              const nh = hole[(r + dr) * 28 + (c + dc)];
+              if (nh > hv || (nh === hv && (dr < 0 || (dr === 0 && dc < 0)))) { isMax = false; break; }
+            }
+          }
+          if (isMax) holeCnt++;
+        }
+      }
+    }
+  }
+  const holeCy = holeMass > 1e-3 ? holeMy / holeMass : 0.0;
+  const holeSepY = Math.sqrt(Math.max(0.0, holeMass > 1e-3 ? (holeMy2 / holeMass - holeCy * holeCy) : 0.0));
+
+  const fgM = new Uint8Array(784), bgM = new Uint8Array(784);
+  for (let i = 0; i < 784; i++) { const fg = canon[i] >= 0.28 ? 1 : 0; fgM[i] = fg; bgM[i] = 1 - fg; }
+  const eFg = edt2d(fgM), eBg = edt2d(bgM);
+  let rNum = 0, rDen = 0, rMax = 0;
+  for (let i = 0; i < 784; i++) {
+    const df = eFg[i], rwv = fields[8 * 784 + i];
+    if (df > rMax) rMax = df;
+    if (df > 0 && rwv > 0.35) { rNum += df * rwv; rDen += rwv; }
+  }
+  const rStroke = Math.max(1.0, rDen > 1e-3 ? (rNum / rDen) : (rMax > 0.5 ? rMax : 1.0));
+  for (let i = 0; i < 784; i++) {
+    fields[17 * 784 + i] = Math.tanh((eFg[i] - eBg[i]) * 0.333333);
+    fields[18 * 784 + i] = clamp(eFg[i] / rStroke, 0.0, 1.5) * 0.666667;
+  }
+  for (let r = 0; r < 28; r++) {
+    for (let c = 0; c < 28; c++) {
+      const s4 = px0(canon,r-1,c)+px0(canon,r+1,c)+px0(canon,r,c-1)+px0(canon,r,c+1);
+      const sd = px0(canon,r-1,c-1)+px0(canon,r-1,c+1)+px0(canon,r+1,c-1)+px0(canon,r+1,c+1);
+      fields[19 * 784 + r * 28 + c] = Math.tanh((canon[r * 28 + c] - (0.20 * s4 + 0.05 * sd)) * 2.5);
+    }
+  }
+
+  let cm00 = 0, c20 = 0, c02 = 0, m30 = 0, m03 = 0, mr2 = 0, ctrM = 0, topM = 0, leftM = 0, tv = 0;
+  for (let r = 0; r < 28; r++) {
+    const y = r * invHalf - 1.0, y2 = y * y;
+    for (let c = 0; c < 28; c++) {
+      const v = canon[r * 28 + c], x = c * invHalf - 1.0, x2 = x * x;
+      cm00 += v; c20 += v * x2; c02 += v * y2; m30 += v * x2 * x; m03 += v * y2 * y; mr2 += v * (x2 + y2);
+      if (r >= 11 && r < 17 && c >= 11 && c < 17) ctrM += v;
+      if (r < 14) topM += v; if (c < 14) leftM += v;
+      if (c + 1 < 28) tv += Math.abs(canon[r * 28 + c + 1] - v);
+      if (r + 1 < 28) tv += Math.abs(canon[(r + 1) * 28 + c] - v);
+    }
+  }
+  cm00 = Math.max(1e-4, cm00);
+  const csx = Math.sqrt(Math.max(1e-4, c20 / cm00)), csy = Math.sqrt(Math.max(1e-4, c02 / cm00));
+  const inv = new Float32Array(16);
+  inv[0] = Math.log((stdX + 0.02) / (stdY + 0.02));
+  inv[1] = clamp((m30 / cm00) / (csx * csx * csx + 1e-3), -3.0, 3.0);
+  inv[2] = clamp((m03 / cm00) / (csy * csy * csy + 1e-3), -3.0, 3.0);
+  inv[3] = mr2 / cm00; inv[4] = ctrM / 36.0;
+  inv[5] = Math.log(clamp((tv * tv) / (4.0 * Math.PI * cm00 + 1e-2), 1.0, 1e6)) / 5.0;
+  inv[6] = (topM / cm00) - 0.5; inv[7] = (leftM / cm00) - 0.5;
+  inv[8] = Math.log(1.0 + loopSum) * 0.25; inv[9] = (loopTop - loopBot) / (loopSum + 1.0);
+  inv[10] = includeHomology ? holePeak : botShear;
+  inv[11] = includeHomology ? (Math.log(1.0 + holeMass) * 0.25) : (rawShear - effRawShear);
+  inv[12] = includeHomology ? ((holeTop - holeBot) / (holeMass + 0.25)) : botShear;
+  inv[13] = includeHomology ? holeSepY : 0.0;
+  inv[14] = includeHomology ? (clamp(holeCnt, 0.0, 3.0) * 0.5) : 0.0;
+  inv[15] = Math.log(rStroke + 0.5) - 0.7;
+  return { status: 0, fields, inv };
+}
+
+function conv2d(inp, w, Cin, Cout, Sin, K, stride, pad) {
+  const Sout = Math.floor((Sin + 2 * pad - K) / stride) + 1, SSin = Sin * Sin, SSout = Sout * Sout, KK = K * K;
+  const out = new Float32Array(Cout * SSout);
+  if (stride === 1) {
+    for (let oc = 0; oc < Cout; oc++) {
+      const oB = oc * SSout;
+      for (let ic = 0; ic < Cin; ic++) {
+        const iB = ic * SSin, wB = (oc * Cin + ic) * KK;
+        for (let kr = 0; kr < K; kr++) {
+          const rMin = Math.max(0, pad - kr), rMax = Math.min(Sout, Sin + pad - kr);
+          for (let kc = 0; kc < K; kc++) {
+            const wt = w[wB + kr * K + kc];
+            const cMin = Math.max(0, pad - kc), cMax = Math.min(Sout, Sin + pad - kc);
+            const irOff = kr - pad, icOff = kc - pad;
+            for (let r = rMin; r < rMax; r++) {
+              const oRow = oB + r * Sout, iRow = iB + (r + irOff) * Sin + icOff;
+              for (let c = cMin; c < cMax; c++) out[oRow + c] += inp[iRow + c] * wt;
+            }
+          }
+        }
+      }
+    }
+    return out;
+  }
+  for (let oc = 0; oc < Cout; oc++) {
+    for (let r = 0; r < Sout; r++) {
+      const ir0 = r * stride - pad;
+      for (let c = 0; c < Sout; c++) {
+        const ic0 = c * stride - pad;
+        let acc = 0.0;
+        for (let ic = 0; ic < Cin; ic++) {
+          const iB = ic * SSin, wB = (oc * Cin + ic) * KK;
+          for (let kr = 0; kr < K; kr++) {
+            const rr = ir0 + kr; if (rr < 0 || rr >= Sin) continue;
+            for (let kc = 0; kc < K; kc++) {
+              const cc = ic0 + kc; if (cc >= 0 && cc < Sin) acc += inp[iB + rr * Sin + cc] * w[wB + kr * K + kc];
+            }
+          }
+        }
+        out[oc * SSout + r * Sout + c] = acc;
+      }
+    }
+  }
+  return out;
+}
+
+function gnSilu(x, C, HW, G, gw, gb) {
+  const out = new Float32Array(x.length), cpg = C / G, gs = cpg * HW;
+  for (let g = 0; g < G; g++) {
+    const gB = g * gs; let m = 0, v = 0;
+    for (let i = 0; i < gs; i++) m += x[gB + i];
+    m /= gs;
+    for (let i = 0; i < gs; i++) { const d = x[gB + i] - m; v += d * d; }
+    const invS = 1.0 / Math.sqrt(v / gs + 1e-5);
+    for (let lc = 0; lc < cpg; lc++) {
+      const c = g * cpg + lc, sc = gw[c] * invS, bi = gb[c] - m * sc, cB = c * HW;
+      for (let j = 0; j < HW; j++) { const z = x[cB + j] * sc + bi; out[cB + j] = z / (1.0 + Math.exp(-z)); }
+    }
+  }
+  return out;
+}
+
+function pool2x2(x, C, Sin) {
+  const Sout = Sin >> 1, out = new Float32Array(C * Sout * Sout);
+  for (let c = 0; c < C; c++) {
+    const iB = c * Sin * Sin, oB = c * Sout * Sout;
+    for (let r = 0; r < Sout; r++) {
+      const r0 = iB + 2 * r * Sin, r1 = r0 + Sin;
+      for (let col = 0; col < Sout; col++) {
+        const c2 = 2 * col, a = x[r0+c2], b = x[r0+c2+1], d = x[r1+c2], e = x[r1+c2+1];
+        out[oB + r * Sout + col] = 0.5 * (Math.max(a,b,d,e) + 0.25 * (a+b+d+e));
+      }
+    }
+  }
+  return out;
+}
+
+function addCoords(x, C, S) {
+  const HW = S * S, out = new Float32Array((C + 2) * HW); out.set(x);
+  for (let r = 0; r < S; r++) {
+    const gy = -1.0 + (2.0 * r) / (S - 1);
+    for (let c = 0; c < S; c++) { out[C * HW + r * S + c] = -1.0 + (2.0 * c) / (S - 1); out[(C + 1) * HW + r * S + c] = gy; }
+  }
+  return out;
+}
+
+function dwCapLnSilu(x, Cin, Kcap, cw, cb, lw, lb) {
+  const Cout = 2 * Cin, KK = Kcap * Kcap, cap = new Float32Array(Cout), out = new Float32Array(Cout);
+  let m = 0, v = 0;
+  for (let oc = 0; oc < Cout; oc++) {
+    let acc = cb[oc]; const ic = oc >> 1;
+    for (let i = 0; i < KK; i++) acc += cw[oc * KK + i] * x[ic * KK + i];
+    cap[oc] = acc; m += acc;
+  }
+  m /= Cout;
+  for (let i = 0; i < Cout; i++) { const d = cap[i] - m; v += d * d; }
+  const invS = 1.0 / Math.sqrt(v / Cout + 1e-5);
+  for (let i = 0; i < Cout; i++) { const z = (cap[i] - m) * invS * lw[i] + lb[i]; out[i] = z / (1.0 + Math.exp(-z)); }
+  return out;
+}
+
+function linear(x, Din, Dout, w, b) {
+  const out = new Float32Array(Dout);
+  for (let j = 0; j < Dout; j++) {
+    let acc = b[j];
+    for (let i = 0; i < Din; i++) acc += w[j * Din + i] * x[i];
+    out[j] = acc;
+  }
+  return out;
+}
+
+function chMax(x, C, HW) {
+  const out = new Float32Array(C);
+  for (let c = 0; c < C; c++) { let mx = x[c * HW]; for (let i = 1; i < HW; i++) if (x[c * HW + i] > mx) mx = x[c * HW + i]; out[c] = mx; }
+  return out;
+}
+function chMean(x, C, HW) {
+  const out = new Float32Array(C);
+  for (let c = 0; c < C; c++) { let s = 0; for (let i = 0; i < HW; i++) s += x[c * HW + i]; out[c] = s / HW; }
+  return out;
+}
+
+function runPure(raw, T) {
+  const x = new Float32Array(784); let mx = 1e-4;
+  for (let i = 0; i < 784; i++) if (raw[i] > mx) mx = raw[i];
+  for (let i = 0; i < 784; i++) x[i] = raw[i] / mx;
+  const h0 = gnSilu(conv2d(x, T.c0_w, 1, 12, 28, 3, 1, 1), 12, 784, 4, T.gn0_w, T.gn0_b);
+  const h1 = gnSilu(conv2d(h0, T.c1_w, 12, 16, 28, 3, 1, 0), 16, 676, 4, T.gn1_w, T.gn1_b);
+  const in2 = addCoords(pool2x2(h1, 16, 26), 16, 13);
+  const h2 = gnSilu(conv2d(in2, T.c2_w, 18, 20, 13, 3, 1, 0), 20, 121, 4, T.gn2_w, T.gn2_b);
+  const h3 = gnSilu(conv2d(h2, T.c3_w, 20, 24, 11, 3, 1, 0), 24, 81, 4, T.gn3_w, T.gn3_b);
+  const cap = dwCapLnSilu(pool2x2(h3, 24, 9), 24, 4, T.cap_w, T.cap_b, T.ln_w, T.ln_b);
+  const feat = new Float32Array(116);
+  feat.set(cap, 0); feat.set(chMax(h2, 20, 121), 48); feat.set(chMax(h3, 24, 81), 68); feat.set(chMean(h3, 24, 81), 92);
+  return linear(feat, 116, 10, T.fc_w, T.fc_b);
+}
+
+function runS1(f20, inv16, T) {
+  const fIn = new Float32Array(19 * 784);
+  fIn.set(f20.subarray(0, 16 * 784), 0); fIn.set(f20.subarray(17 * 784, 20 * 784), 16 * 784);
+  const inv12 = new Float32Array(12);
+  for (let i = 0; i < 11; i++) inv12[i] = inv16[i];
+  inv12[11] = inv16[15];
+  const h0 = gnSilu(conv2d(fIn, T.w0, 19, 16, 28, 3, 2, 1), 16, 196, 4, T.gn0_w, T.gn0_b);
+  const h1 = gnSilu(conv2d(h0, T.w1, 16, 20, 14, 3, 1, 0), 20, 144, 4, T.gn1_w, T.gn1_b);
+  const p1 = pool2x2(h1, 20, 12);
+  const h2 = gnSilu(conv2d(addCoords(p1, 20, 6), T.w2, 22, 24, 6, 3, 1, 0), 24, 16, 4, T.gn2_w, T.gn2_b);
+  const gb = linear(inv12, 12, 48, T.film_w, T.film_b);
+  for (let c = 0; c < 24; c++) {
+    const sc = 1.0 + 0.5 * Math.tanh(gb[c]), bi = 0.5 * gb[24 + c];
+    for (let i = 0; i < 16; i++) h2[c * 16 + i] = h2[c * 16 + i] * sc + bi;
+  }
+  const feat = new Float32Array(104);
+  feat.set(dwCapLnSilu(h2, 24, 4, T.cap_w, T.cap_b, T.ln_w, T.ln_b), 0);
+  feat.set(chMax(p1, 20, 36), 48); feat.set(chMax(h2, 24, 16), 68); feat.set(inv12, 92);
+  return linear(feat, 104, 10, T.fc_w, T.fc_b);
+}
+
+function runS2k5(f20, inv16, T) {
+  const h0 = gnSilu(conv2d(f20, T.c0_w, 20, 16, 28, 5, 1, 2), 16, 784, 4, T.gn0_w, T.gn0_b);
+  const h1 = gnSilu(conv2d(h0, T.c1_w, 16, 20, 28, 3, 1, 0), 20, 676, 4, T.gn1_w, T.gn1_b);
+  const h2 = gnSilu(conv2d(h1, T.c2_w, 20, 24, 26, 3, 1, 0), 24, 576, 4, T.gn2_w, T.gn2_b);
+  const h3 = gnSilu(conv2d(addCoords(pool2x2(h2, 24, 24), 24, 12), T.c3_w, 26, 28, 12, 3, 1, 0), 28, 100, 4, T.gn3_w, T.gn3_b);
+  const fh = linear(inv16, 16, 28, T.f0_w, T.f0_b);
+  for (let i = 0; i < 28; i++) fh[i] = fh[i] / (1.0 + Math.exp(-fh[i]));
+  const gb = linear(fh, 28, 56, T.f1_w, T.f1_b);
+  for (let c = 0; c < 28; c++) {
+    const sc = 1.0 + 0.5 * Math.tanh(gb[c]), bi = 0.5 * gb[28 + c];
+    for (let i = 0; i < 100; i++) h3[c * 100 + i] = h3[c * 100 + i] * sc + bi;
+  }
+  const feat = new Float32Array(124);
+  feat.set(dwCapLnSilu(pool2x2(h3, 28, 10), 28, 5, T.cap_w, T.cap_b, T.ln_w, T.ln_b), 0);
+  feat.set(chMax(h2, 24, 576), 56); feat.set(chMax(h3, 28, 100), 80); feat.set(inv16, 108);
+  return linear(feat, 124, 10, T.fc_w, T.fc_b);
+}
+
+function logSoftmax10(lg) {
+  let mx = lg[0]; for (let i = 1; i < 10; i++) if (lg[i] > mx) mx = lg[i];
+  let s = 0; for (let i = 0; i < 10; i++) s += Math.exp(lg[i] - mx);
+  const lse = mx + Math.log(s), out = new Float32Array(10);
+  for (let i = 0; i < 10; i++) out[i] = lg[i] - lse;
+  return out;
+}
+function argmax10(a) { let bi = 0, bv = a[0]; for (let i = 1; i < 10; i++) if (a[i] > bv) { bv = a[i]; bi = i; } return bi; }
+
+// Unpack the 3 real 4-bit brains right now on page load!
+const BRAINS = {
+  pure: unpackBlob(b64ToBytes(WEIGHTS_B64.pure), [
+    ["c0_w",0,12,9],["gn0_w",1,12,1],["gn0_b",1,12,1],["c1_w",0,16,108],["gn1_w",1,16,1],["gn1_b",1,16,1],
+    ["c2_w",0,20,162],["gn2_w",1,20,1],["gn2_b",1,20,1],["c3_w",0,24,180],["gn3_w",1,24,1],["gn3_b",1,24,1],
+    ["cap_w",0,48,16],["cap_b",1,48,1],["ln_w",1,48,1],["ln_b",1,48,1],["fc_w",0,10,116],["fc_b",1,10,1]
+  ]),
+  s1: unpackBlob(b64ToBytes(WEIGHTS_B64.s1), [
+    ["w0",0,16,171],["gn0_w",1,16,1],["gn0_b",1,16,1],["w1",0,20,144],["gn1_w",1,20,1],["gn1_b",1,20,1],
+    ["w2",0,24,198],["gn2_w",1,24,1],["gn2_b",1,24,1],["film_w",0,48,12],["film_b",1,48,1],
+    ["cap_w",0,48,16],["cap_b",1,48,1],["ln_w",1,48,1],["ln_b",1,48,1],["fc_w",0,10,104],["fc_b",1,10,1]
+  ]),
+  s2: unpackBlob(b64ToBytes(WEIGHTS_B64.s2), [
+    ["c0_w",0,16,500],["gn0_w",1,16,1],["gn0_b",1,16,1],["c1_w",0,20,144],["gn1_w",1,20,1],["gn1_b",1,20,1],
+    ["c2_w",0,24,180],["gn2_w",1,24,1],["gn2_b",1,24,1],["c3_w",0,28,234],["gn3_w",1,28,1],["gn3_b",1,28,1],
+    ["f0_w",0,28,16],["f0_b",1,28,1],["f1_w",0,56,28],["f1_b",1,56,1],
+    ["cap_w",0,56,25],["cap_b",1,56,1],["ln_w",1,56,1],["ln_b",1,56,1],["fc_w",0,10,124],["fc_b",1,10,1]
+  ])
+};
+
+// ============================================================================
+// Interactive Drawing Canvas & Live 3-Brain UI
+// ============================================================================
+const pad = document.getElementById('draw-pad');
+const pctx = pad.getContext('2d', { willReadFrequently: true });
+let isDrawing = false, lastX = 0, lastY = 0, sabotaged = false;
+let currentGrid28 = null; // exact 28x28 float grid when preset loaded, or extracted from user strokes
+
+function updateOnlineBadge() {
+  const msg = document.getElementById('offline-msg');
+  if (!navigator.onLine) {
+    msg.textContent = 'Wi-Fi is OFF — and all 3 AI brains are still reading your handwriting live on your device!';
+  } else {
+    msg.textContent = 'Running directly on your own device • 0 bytes sent to the cloud (try turning off Wi-Fi — it still works!)';
+  }
+}
+window.addEventListener('online', updateOnlineBadge);
+window.addEventListener('offline', updateOnlineBadge);
+updateOnlineBadge();
+
+function renderGridToPad(g28) {
+  pctx.fillStyle = '#050811';
+  pctx.fillRect(0, 0, 280, 280);
+  const cell = 10;
+  for (let r = 0; r < 28; r++) {
+    for (let c = 0; c < 28; c++) {
+      const v = Math.round(clamp(g28[r * 28 + c], 0, 1) * 255);
+      if (v > 2) {
+        pctx.fillStyle = `rgb(${v},${v},${v})`;
+        pctx.fillRect(c * cell, r * cell, cell, cell);
+      }
+    }
+  }
+}
+
+// Convert user's freehand 280x280 strokes into a clean centered 28x28 MNIST-style patch
+function extract28FromFreehand() {
+  const imgData = pctx.getImageData(0, 0, 280, 280).data;
+  const raw = new Float32Array(280 * 280);
+  let minR = 280, maxR = -1, minC = 280, maxC = -1, brightCount = 0;
+  for (let r = 0; r < 280; r++) {
+    for (let c = 0; c < 280; c++) {
+      const idx = (r * 280 + c) * 4;
+      const lum = Math.max(0, (imgData[idx] - 12)) / 243.0;
+      raw[r * 280 + c] = lum;
+      if (lum > 0.12) {
+        brightCount++;
+        if (r < minR) minR = r; if (r > maxR) maxR = r;
+        if (c < minC) minC = c; if (c > maxC) maxC = c;
+      }
+    }
+  }
+  const out = new Float32Array(784);
+  if (brightCount === 0) return out; // Blank!
+  if (brightCount > 280 * 280 * 0.90) { out.fill(1.0); return out; } // Solid ink smudge!
+
+  // Downsample into 20x20 box centered by center-of-mass inside 28x28 (standard MNIST framing)
+  const bw = Math.max(16, maxC - minC + 1), bh = Math.max(16, maxR - minR + 1);
+  const boxSize = Math.max(bw, bh);
+  const scale = boxSize / 20.0;
+  const box20 = new Float32Array(400);
+  let m0 = 0, mx = 0, my = 0;
+  for (let r = 0; r < 20; r++) {
+    for (let c = 0; c < 20; c++) {
+      const sr0 = minR - (boxSize - bh) * 0.5 + r * scale;
+      const sc0 = minC - (boxSize - bw) * 0.5 + c * scale;
+      let sum = 0, cnt = 0;
+      const step = Math.max(1, scale / 3);
+      for (let yy = sr0; yy < sr0 + scale; yy += step) {
+        for (let xx = sc0; xx < sc0 + scale; xx += step) {
+          const ir = Math.round(yy), ic = Math.round(xx);
+          if (ir >= 0 && ir < 280 && ic >= 0 && ic < 280) sum += raw[ir * 280 + ic];
+          cnt++;
+        }
+      }
+      const v = clamp(sum / Math.max(1, cnt), 0, 1);
+      box20[r * 20 + c] = v;
+      m0 += v; mx += v * c; my += v * r;
+    }
+  }
+  const shiftR = Math.round(14 - (4 + (m0 > 1e-4 ? my / m0 : 9.5)));
+  const shiftC = Math.round(14 - (4 + (m0 > 1e-4 ? mx / m0 : 9.5)));
+  for (let r = 0; r < 20; r++) {
+    for (let c = 0; c < 20; c++) {
+      const dr = r + 4 + clamp(shiftR, -3, 3), dc = c + 4 + clamp(shiftC, -3, 3);
+      if (dr >= 0 && dr < 28 && dc >= 0 && dc < 28) out[dr * 28 + dc] = box20[r * 20 + c];
+    }
+  }
+  return out;
+}
+
+function evaluateCurrent() {
+  const g28 = currentGrid28 || extract28FromFreehand();
+
+  // Quick safety pre-check on g28 via Brain 2's geometry guard
+  const gS1 = extractGeometry(g28, 0.80, 2, false);
+  const banner = document.getElementById('verdict-banner');
+  const vTitle = document.getElementById('verdict-title');
+  const vSub = document.getElementById('verdict-sub');
+  const vDig = document.getElementById('verdict-digit');
+
+  if (gS1.status !== 0) {
+    banner.className = 'verdict-banner refuse';
+    vDig.textContent = '✕';
+    vDig.className = 'big-digit red';
+    if (gS1.status === 3) {
+      vTitle.textContent = 'Refused to Guess: Blank Page';
+      vSub.textContent = 'Most AI models blindly guess a random digit on an empty box. All 3 brains recognize there is nothing here to read.';
+    } else {
+      vTitle.textContent = 'Refused to Guess: Solid Ink Smudge';
+      vSub.textContent = 'Instead of hallucinating a fake digit on an unreadable blot, the safety check rejects the input immediately.';
+    }
+    ['ans-b1','ans-b2','ans-b3'].forEach(id => { document.getElementById(id).textContent = 'Refused'; document.getElementById(id).className = 'brain-ans amber'; });
+    return;
+  }
+
+  const lg1 = runPure(g28, BRAINS.pure);
+  let lg2 = runS1(gS1.fields, gS1.inv, BRAINS.s1);
+  const gS2 = extractGeometry(g28, 0.85, 0, true);
+  const lg3 = runS2k5(gS2.fields, gS2.inv, BRAINS.s2);
+
+  if (sabotaged) {
+    const poisoned = new Float32Array(10);
+    for (let k = 0; k < 10; k++) poisoned[(k + 1) % 10] = lg2[k];
+    lg2 = poisoned;
+  }
+
+  const p1 = argmax10(lg1), p2 = argmax10(lg2), p3 = argmax10(lg3);
+  const lp1 = logSoftmax10(lg1), lp2 = logSoftmax10(lg2), lp3 = logSoftmax10(lg3);
+  const fused = new Float32Array(10);
+  for (let k = 0; k < 10; k++) fused[k] = (lp1[k] + lp2[k] + lp3[k]) / 3.0;
+
+  let teamAns = argmax10(fused);
+  if (p1 === p2 || p1 === p3) teamAns = p1;
+  else if (p2 === p3) teamAns = p2;
+
+  document.getElementById('ans-b1').textContent = p1;
+  document.getElementById('ans-b1').className = 'brain-ans ' + (p1 === teamAns ? 'green' : 'amber');
+  document.getElementById('ans-b2').textContent = p2;
+  document.getElementById('ans-b2').className = 'brain-ans ' + (sabotaged ? 'red' : (p2 === teamAns ? 'green' : 'amber'));
+  document.getElementById('ans-b3').textContent = p3;
+  document.getElementById('ans-b3').className = 'brain-ans ' + (p3 === teamAns ? 'green' : 'amber');
+
+  const unanimous = (p1 === p2) && (p2 === p3);
+  vDig.textContent = teamAns;
+  if (unanimous) {
+    banner.className = 'verdict-banner good';
+    vDig.className = 'big-digit green';
+    vTitle.textContent = `All 3 Brains Agree: It’s a "${teamAns}"`;
+    vSub.textContent = 'High confidence! Across 10,000 test digits, unanimous agreement happens 99.5% of the time and is 99.88% accurate.';
+  } else if (sabotaged && p1 === p3) {
+    banner.className = 'verdict-banner good';
+    vDig.className = 'big-digit green';
+    vTitle.textContent = `Sabotage Defeated: Team Still Reads "${teamAns}"`;
+    vSub.textContent = `Brain #2 was deliberately broken (claiming "${p2}"), so Brain #1 and Brain #3 outvoted it 2-to-1!`;
+  } else {
+    banner.className = 'verdict-banner split';
+    vDig.className = 'big-digit amber';
+    vTitle.textContent = `Best Guess "${teamAns}" — Flagged for Human Check`;
+    vSub.textContent = `The three brains split (${p1}, ${p2}, ${p3}). Disagreement automatically tells a person which 0.5% of messy digits to double-check.`;
+  }
+}
+
+function getPos(e) {
+  const rect = pad.getBoundingClientRect();
+  const cx = (e.touches && e.touches[0]) ? e.touches[0].clientX : e.clientX;
+  const cy = (e.touches && e.touches[0]) ? e.touches[0].clientY : e.clientY;
+  return [(cx - rect.left) * (280 / rect.width), (cy - rect.top) * (280 / rect.height)];
+}
+
+function startDraw(e) {
+  e.preventDefault();
+  if (currentGrid28 !== null) {
+    // Switching from a preset to user freehand drawing: clear once so they get a fresh sheet!
+    currentGrid28 = null;
+    pctx.fillStyle = '#050811';
+    pctx.fillRect(0, 0, 280, 280);
+  }
+  isDrawing = true;
+  [lastX, lastY] = getPos(e);
+  drawMove(e);
+}
+function drawMove(e) {
+  if (!isDrawing) return;
+  e.preventDefault();
+  const [x, y] = getPos(e);
+  pctx.strokeStyle = '#ffffff';
+  pctx.lineWidth = 22;
+  pctx.lineCap = 'round';
+  pctx.lineJoin = 'round';
+  pctx.beginPath();
+  pctx.moveTo(lastX, lastY);
+  pctx.lineTo(x, y);
+  pctx.stroke();
+  lastX = x; lastY = y;
+}
+function endDraw() {
+  if (!isDrawing) return;
+  isDrawing = false;
+  evaluateCurrent();
+}
+pad.addEventListener('mousedown', startDraw);
+pad.addEventListener('mousemove', drawMove);
+window.addEventListener('mouseup', endDraw);
+pad.addEventListener('touchstart', startDraw, { passive: false });
+pad.addEventListener('touchmove', drawMove, { passive: false });
+window.addEventListener('touchend', endDraw);
+
+function loadSamplePixels(px2d) {
+  const g = new Float32Array(784);
+  for (let r = 0; r < 28; r++) for (let c = 0; c < 28; c++) g[r * 28 + c] = px2d[r][c] / 255.0;
+  currentGrid28 = g;
+  renderGridToPad(g);
+  evaluateCurrent();
+}
+
+function loadPreset(kind) {
+  const map = {
+    neat7: DATA.samples.find(s => s.tag === 'unanimous_confident') || DATA.samples[0],
+    tricky2: DATA.samples.find(s => s.tag === 'pure_fooled_jury_saves') || DATA.samples[0],
+    split: DATA.samples.find(s => s.tag === 's1_fooled_jury_saves') || DATA.samples[0]
+  };
+  loadSamplePixels(map[kind].pixels_u8);
+}
+
+function addStaticSnow() {
+  const base = currentGrid28 ? Float32Array.from(currentGrid28) : extract28FromFreehand();
+  for (let i = 0; i < 784; i++) {
+    if (Math.random() < 0.10) base[i] = Math.random() < 0.5 ? 0.0 : 1.0;
+  }
+  currentGrid28 = base;
+  renderGridToPad(base);
+  evaluateCurrent();
+}
+
+function clearPad() {
+  currentGrid28 = new Float32Array(784);
+  renderGridToPad(currentGrid28);
+  evaluateCurrent();
+  currentGrid28 = null; // Ready for immediate freehand drawing!
+}
+
+function fillInkBlot() {
+  const g = new Float32Array(784).fill(1.0);
+  currentGrid28 = g;
+  renderGridToPad(g);
+  evaluateCurrent();
+}
+
+function toggleSabotage() {
+  sabotaged = !sabotaged;
+  const btn = document.getElementById('btn-sabotage');
+  const card = document.getElementById('card-b2');
+  btn.classList.toggle('active', sabotaged);
+  card.classList.toggle('sabotaged', sabotaged);
+  document.getElementById('title-b2').textContent = sabotaged ? 'Brain 2: SABOTAGED!' : 'Brain 2: Shape & Tilt';
+  document.getElementById('desc-b2').textContent = sabotaged
+    ? 'Deliberately poisoned to shout the wrong digit every single time.'
+    : 'Straightens slanted handwriting and measures stroke shape.';
+  btn.textContent = sabotaged
+    ? '3. Brain #2 Is Currently SABOTAGED — Click to Restore Healthy Brain #2'
+    : '3. Stress Test: Click to Sabotage Brain #2 on Purpose (Currently Healthy)';
+  evaluateCurrent();
+}
+
+// Populate 10,000-digit stats & clickable sample cards
 document.getElementById('stat-unan').textContent = DATA.clean_jury.unanimous_acc_pct.toFixed(2) + '%';
-document.getElementById('stat-unan-sub').textContent = DATA.clean_jury.unanimous_errors + ' errors in ' + DATA.clean_jury.unanimous_count + ' agreed digits';
+document.getElementById('stat-unan-sub').textContent =
+  'Only ' + DATA.clean_jury.unanimous_errors + ' misses across ' + DATA.clean_jury.unanimous_count.toLocaleString() + ' agreed digits.';
 document.getElementById('stat-byz').textContent = DATA.byzantine.hacked_jury.vote_all_acc_pct.toFixed(2) + '%';
 document.getElementById('stat-hack').textContent = DATA.byzantine.hacked_single_acc_pct.toFixed(2) + '%';
 
-function setByz(m) {
-  ['clean','hack','spoof'].forEach(k => document.getElementById('btn-'+k).classList.toggle('active', k===m));
-  let sAcc, sErr, jAcc, jErr, note;
-  if (m==='clean') {
-    sAcc = DATA.single.s1.acc_pct; sErr = DATA.single.s1.errors;
-    jAcc = DATA.clean_jury.vote_all_acc_pct; jErr = DATA.clean_jury.vote_all_errors;
-    note = 'All 3 brains healthy. Unanimous agreement reaches ' + DATA.clean_jury.unanimous_acc_pct.toFixed(2) + '%.';
-  } else if (m==='hack') {
-    sAcc = DATA.byzantine.hacked_single_acc_pct; sErr = DATA.byzantine.hacked_single_errors;
-    jAcc = DATA.byzantine.hacked_jury.vote_all_acc_pct; jErr = DATA.byzantine.hacked_jury.vote_all_errors;
-    note = 'S1 was silently poisoned. The 3-brain jury outvotes it and holds ' + jAcc.toFixed(2) + '%.';
-  } else {
-    sAcc = DATA.byzantine.spoofed_single_acc_pct; sErr = DATA.byzantine.spoofed_single_errors;
-    jAcc = DATA.byzantine.spoofed_jury.vote_all_acc_pct; jErr = DATA.byzantine.spoofed_jury.vote_all_errors;
-    note = 'S1 was fed pure static noise. The other two brains ignore it and hold ' + jAcc.toFixed(2) + '%.';
-  }
-  document.getElementById('byz-panel').innerHTML = `
-    <div class="card" style="background:var(--card2)"><div class="stat-lbl">Single Model</div><div class="stat-num ${sAcc<50?'red':'blue'}">${sAcc.toFixed(2)}%</div><div>${sErr.toLocaleString()} errors</div></div>
-    <div class="card" style="background:var(--card2)"><div class="stat-lbl">3-Brain Jury (29.3 KiB)</div><div class="stat-num green">${jAcc.toFixed(2)}%</div><div>${jErr.toLocaleString()} errors</div></div>
-    <div class="card" style="background:var(--card2)"><div class="stat-lbl">Summary</div><div style="font-size:14px;margin-top:8px;">${note}</div></div>`;
-}
-
-const labels = {pure_fooled_jury_saves:'Pure Fooled — S1+S2 Save It', s1_fooled_jury_saves:'S1 Fooled — Pure+S2 Save It', disagreement_catches_error:'Disagreement Flags Ambiguity', unanimous_confident:'All 3 Agree'};
+const sampleTitleFor = (s) => ({
+  pure_fooled_jury_saves: `Brain 1 Misreads Sloppy "${s.true_label}" — Brains 2 & 3 Rescue It`,
+  s1_fooled_jury_saves: `Brain 2 Misreads Messy "${s.true_label}" — Brains 1 & 3 Outvote It`,
+  disagreement_catches_error: `Split Vote Flags Ambiguous "${s.true_label}" for a Human Check`,
+  unanimous_confident: `Crisp "${s.true_label}" — All 3 Brains Agree Instantly`
+}[s.tag] || s.tag);
+const seenIdx = new Set();
 DATA.samples.forEach((s, i) => {
-  const card = document.createElement('div'); card.className = 'digit-card';
-  const cid = 'g-'+i;
+  if (seenIdx.has(s.index + ':' + s.tag)) return;
+  seenIdx.add(s.index + ':' + s.tag);
+  const card = document.createElement('div');
+  card.className = 'sample-btn-card';
+  card.onclick = () => { loadSamplePixels(s.pixels_u8); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const cid = 'mini-' + i;
   card.innerHTML = `
-    <div class="digit-head"><canvas id="${cid}" class="glyph" width="28" height="28"></canvas>
-      <div><div style="font-size:12px;color:var(--accent);font-weight:700;text-transform:uppercase;">${labels[s.tag]||s.tag}</div>
-      <div style="font-size:20px;font-weight:800;margin:4px 0;">True Digit: ${s.true_label}</div>
-      <div style="font-size:12px;color:var(--muted);">MNIST #${s.index}</div></div></div>
-    <div class="votes">
-      <div class="vote-box"><div>Pure (6.6K)</div><div class="vote-val ${s.pred_pure===s.true_label?'green':'red'}">${s.pred_pure}</div></div>
-      <div class="vote-box"><div>S1 (7.4K)</div><div class="vote-val ${s.pred_s1===s.true_label?'green':'red'}">${s.pred_s1}</div></div>
-      <div class="vote-box"><div>S2 (16.0K)</div><div class="vote-val ${s.pred_s2===s.true_label?'green':'red'}">${s.pred_s2}</div></div>
+    <canvas id="${cid}" class="mini-glyph" width="28" height="28"></canvas>
+    <div>
+      <div style="font-size:13px;font-weight:800;color:var(--accent);">${sampleTitleFor(s)}</div>
+      <div style="font-size:14px;margin:3px 0;">True Digit: <strong>${s.true_label}</strong> &nbsp;•&nbsp; Votes: <strong>${s.pred_pure}</strong>, <strong>${s.pred_s1}</strong>, <strong>${s.pred_s2}</strong></div>
+      <div style="font-size:12px;color:var(--muted);">Tap to test live in the reader above ↑</div>
     </div>`;
   document.getElementById('samples-grid').appendChild(card);
   const ctx = document.getElementById(cid).getContext('2d');
-  const img = ctx.createImageData(28, 28);
-  for (let r=0; r<28; r++) for (let c=0; c<28; c++) {
-    const v = s.pixels_u8[r][c], p = (r*28+c)*4;
-    img.data[p]=v; img.data[p+1]=v; img.data[p+2]=v; img.data[p+3]=255;
+  const im = ctx.createImageData(28, 28);
+  for (let r = 0; r < 28; r++) for (let c = 0; c < 28; c++) {
+    const v = s.pixels_u8[r][c], p = (r * 28 + c) * 4;
+    im.data[p] = v; im.data[p + 1] = v; im.data[p + 2] = v; im.data[p + 3] = 255;
   }
-  ctx.putImageData(img, 0, 0);
+  ctx.putImageData(im, 0, 0);
 });
 
-const cnames = {salt_pepper_10pct:'10% Static Snow', occluded_6x6_hole:'6×6 Occlusion Hole', dim_ink_25pct:'Dim Ink (25% Contrast)', shifted_2px:'2-Pixel Shift'};
+const corrLabels = {
+  salt_pepper_10pct: '10% TV-Static Snow',
+  occluded_6x6_hole: 'Missing Eraser Patch',
+  dim_ink_25pct: 'Faded Ink (25% Contrast)',
+  shifted_2px: 'Shifted Off-Center'
+};
 for (const [k, v] of Object.entries(DATA.corruptions)) {
   const tr = document.createElement('tr');
-  tr.innerHTML = `<td><strong>${cnames[k]||k}</strong></td><td>${v.pure_acc_pct.toFixed(2)}%</td><td>${v.s1_acc_pct.toFixed(2)}%</td><td>${v.s2_acc_pct.toFixed(2)}%</td>
-    <td class="green"><strong>${v.jury_fused_acc_pct.toFixed(2)}%</strong></td><td class="blue">${v.jury_unanimous_acc_pct.toFixed(2)}% (${v.jury_unanimous_pct.toFixed(1)}%)</td>`;
+  tr.innerHTML = `
+    <td><strong>${corrLabels[k] || k}</strong></td>
+    <td>${v.pure_acc_pct.toFixed(2)}%</td>
+    <td>${v.s1_acc_pct.toFixed(2)}%</td>
+    <td>${v.s2_acc_pct.toFixed(2)}%</td>
+    <td class="green"><strong>${v.jury_fused_acc_pct.toFixed(2)}%</strong></td>
+    <td class="blue"><strong>${v.jury_unanimous_acc_pct.toFixed(2)}%</strong> <span style="color:var(--muted);font-size:12px;">(${v.jury_unanimous_pct.toFixed(0)}% agreed)</span></td>`;
   document.getElementById('corr-tbody').appendChild(tr);
 }
-setByz('clean');
+
+loadPreset('neat7');
 </script>
 </body>
 </html>

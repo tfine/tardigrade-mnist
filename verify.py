@@ -1,27 +1,20 @@
 #!/usr/bin/env python3
-"""Standalone verifier for tardigrade-mnist (zero external repo dependencies)."""
+"""Standalone pure-C99 verifier for tardigrade-mnist v2.0 (zero PyTorch runtime dependency)."""
 from __future__ import annotations
 
 import argparse
 import ctypes
 import gzip
 import hashlib
+from pathlib import Path
 import platform
 import subprocess
 import sys
-import time
 import urllib.request
-from pathlib import Path
 
 import numpy as np
-import torch
-import torch.nn.functional as F
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE / "models"))
-
-from models import TardigradePureMicro, TardigradeS1, TardigradeS2, load_s1_int4_binary
-from nf4_qat import load_nf4_binary
 
 MNIST_URLS = [
     "https://ossci-datasets.s3.amazonaws.com/mnist/",
@@ -33,6 +26,45 @@ EXPECTED_SHA256 = {
 }
 
 
+class TgS2ViewDesc(ctypes.Structure):
+    _fields_ = [
+        ("tier_mode", ctypes.c_int),
+        ("stem_k", ctypes.c_int),
+        ("deskew", ctypes.c_float),
+        ("canon_mode", ctypes.c_int),
+        ("arena", ctypes.POINTER(ctypes.c_float)),
+    ]
+
+
+# Exact layer specs (kind: 0=4-bit matrix, 1=FP16 vector; rows, cols) for C99 binary unpacking
+SPECS_PURE = [
+    (0, 12, 9), (1, 12, 1), (1, 12, 1),
+    (0, 16, 12 * 9), (1, 16, 1), (1, 16, 1),
+    (0, 20, 18 * 9), (1, 20, 1), (1, 20, 1),
+    (0, 24, 20 * 9), (1, 24, 1), (1, 24, 1),
+    (0, 48, 16), (1, 48, 1), (1, 48, 1), (1, 48, 1),
+    (0, 10, 116), (1, 10, 1),
+]
+SPECS_S1 = [
+    (0, 16, 19 * 9), (1, 16, 1), (1, 16, 1),
+    (0, 20, 16 * 9), (1, 20, 1), (1, 20, 1),
+    (0, 24, 22 * 9), (1, 24, 1), (1, 24, 1),
+    (0, 48, 12), (1, 48, 1),
+    (0, 48, 16), (1, 48, 1), (1, 48, 1), (1, 48, 1),
+    (0, 10, 104), (1, 10, 1),
+]
+SPECS_S2_K5 = [
+    (0, 16, 20 * 25), (1, 16, 1), (1, 16, 1),
+    (0, 20, 16 * 9), (1, 20, 1), (1, 20, 1),
+    (0, 24, 20 * 9), (1, 24, 1), (1, 24, 1),
+    (0, 28, 26 * 9), (1, 28, 1), (1, 28, 1),
+    (0, 28, 16), (1, 28, 1),
+    (0, 56, 28), (1, 56, 1),
+    (0, 56, 25), (1, 56, 1), (1, 56, 1), (1, 56, 1),
+    (0, 10, 124), (1, 10, 1),
+]
+
+
 def sha256_file(p: Path) -> str:
     h = hashlib.sha256()
     with p.open("rb") as f:
@@ -41,7 +73,7 @@ def sha256_file(p: Path) -> str:
     return h.hexdigest()
 
 
-def load_mnist_test(data_dir: Path) -> tuple[torch.Tensor, torch.Tensor]:
+def load_mnist_test_np(data_dir: Path) -> tuple[np.ndarray, np.ndarray]:
     data_dir.mkdir(parents=True, exist_ok=True)
     for name, want_hash in EXPECTED_SHA256.items():
         dst = data_dir / name
@@ -59,128 +91,200 @@ def load_mnist_test(data_dir: Path) -> tuple[torch.Tensor, torch.Tensor]:
         assert got == want_hash, f"SHA-256 mismatch for {name}: {got} != {want_hash}"
 
     imgs = np.frombuffer((data_dir / "t10k-images-idx3-ubyte").read_bytes(), dtype=np.uint8, offset=16)
-    imgs = imgs.reshape(10000, 1, 28, 28).astype(np.float32) / 255.0
-    lbls = np.frombuffer((data_dir / "t10k-labels-idx1-ubyte").read_bytes(), dtype=np.uint8, offset=8).copy()
-    return torch.from_numpy(imgs), torch.from_numpy(lbls.astype(np.int64))
+    imgs = np.ascontiguousarray(imgs.reshape(10000, 784).astype(np.float32) / 255.0)
+    lbls = np.frombuffer((data_dir / "t10k-labels-idx1-ubyte").read_bytes(), dtype=np.uint8, offset=8).copy().astype(np.int64)
+    return imgs, lbls
 
 
-def compile_organ() -> ctypes.CDLL:
-    ext = ".dylib" if platform.system() == "Darwin" else ".so"
-    lib_path = HERE / f"libtardigrade_organ{ext}"
-    src_path = HERE / "src" / "tardigrade_organ.c"
-    if not lib_path.exists() or src_path.stat().st_mtime > lib_path.stat().st_mtime:
-        cc = "clang" if platform.system() == "Darwin" else "cc"
-        flag = "-dynamiclib" if platform.system() == "Darwin" else "-shared"
-        cmd = [cc, "-std=c99", "-O3", "-fPIC", flag]
-        if platform.system() == "Darwin" and platform.machine() == "arm64":
-            cmd.append("-mcpu=native")
-        cmd += [str(src_path), "-lm", "-pthread", "-o", str(lib_path)]
+def compile_runtime(force_scalar: bool = False) -> tuple[ctypes.CDLL, Path]:
+    sys_name = platform.system()
+    ext = ".dylib" if sys_name == "Darwin" else (".dll" if sys_name == "Windows" else ".so")
+    sfx = "_scalar" if force_scalar else ""
+    lib_path = HERE / f"libtardigrade_c99{sfx}{ext}"
+    src_path = HERE / "src" / "tardigrade_c99.c"
+
+    if force_scalar or (not lib_path.exists()) or (src_path.stat().st_mtime > lib_path.stat().st_mtime):
+        cc = "clang" if sys_name == "Darwin" else "cc"
+        opt = "-Oz" if (sys_name == "Darwin" and not force_scalar) else "-O3"
+        flag = "-dynamiclib" if sys_name == "Darwin" else "-shared"
+        cmd = [cc, "-std=c99", opt, "-fno-math-errno", "-fno-trapping-math", "-fPIC", flag]
+        if force_scalar:
+            cmd += ["-DTG_FORCE_SCALAR=1", "-DTG_NO_THREADS=1"]
+        elif sys_name == "Darwin" and platform.machine() == "arm64":
+            cmd += ["-mcpu=apple-m2", "-Wl,-dead_strip", "-framework", "Accelerate"]
+        cmd += [str(src_path), "-lm"]
+        if not force_scalar and sys_name != "Windows":
+            cmd.append("-lpthread")
+        cmd += ["-o", str(lib_path)]
         subprocess.run(cmd, check=True)
+        if sys_name == "Darwin" and not force_scalar:
+            subprocess.run(["strip", "-x", str(lib_path)], check=True)
+
     lib = ctypes.CDLL(str(lib_path))
-    lib.az_extract_batch_organ.argtypes = [
-        ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_float,
-        ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_void_p,
-        ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p,
+    fp = ctypes.POINTER(ctypes.c_float)
+    dp = ctypes.POINTER(ctypes.c_double)
+    u8p = ctypes.POINTER(ctypes.c_uint8)
+    i32p = ctypes.POINTER(ctypes.c_int32)
+    c_int, c_flt = ctypes.c_int, ctypes.c_float
+
+    lib.tg_extract_single.argtypes = [fp, c_flt, c_int, c_int, c_int, fp, fp, fp]
+    lib.tg_extract_single.restype = c_int
+    lib.tg_extract_batch.argtypes = [fp, c_int, c_int, c_flt, c_int, c_int, c_int, fp, fp, fp, i32p]
+    lib.tg_extract_batch.restype = None
+    lib.tg_unpack_weight_blob_c99.argtypes = [u8p, c_int, c_int, i32p, i32p, i32p, fp]
+    lib.tg_unpack_weight_blob_c99.restype = c_int
+    lib.tg_infer_pure_batch_c99.argtypes = [fp, c_int, c_int, fp, fp]
+    lib.tg_infer_pure_batch_c99.restype = None
+    lib.tg_infer_s1_batch_c99.argtypes = [fp, c_int, c_int, c_flt, c_int, fp, fp, i32p]
+    lib.tg_infer_s1_batch_c99.restype = None
+    lib.tg_infer_s2_batch_c99.argtypes = [fp, c_int, c_int, c_int, c_flt, c_int, fp, fp, i32p]
+    lib.tg_infer_s2_batch_c99.restype = None
+    lib.tg_infer_cascade_batch_c99.argtypes = [
+        fp, c_int, c_int, c_flt, c_int, fp, c_int, c_flt, c_flt,
+        c_int, ctypes.POINTER(TgS2ViewDesc), i32p, i32p, i32p,
     ]
-    lib.az_extract_batch_organ.restype = None
-    p_f = ctypes.c_void_p
-    lib.az_infer_aw8k_single.argtypes = [p_f, ctypes.c_float, ctypes.c_int] + [p_f] * 17 + [p_f]
-    lib.az_infer_aw8k_single.restype = ctypes.c_int
-    lib.az_infer_aw8k_batch.argtypes = [p_f, ctypes.c_int, ctypes.c_float, ctypes.c_int] + [p_f] * 17 + [p_f, p_f]
-    lib.az_infer_aw8k_batch.restype = None
-    return lib
+    lib.tg_infer_cascade_batch_c99.restype = None
+    lib.tg_bench_pure_b1_c99.argtypes = [fp, c_int, c_int, c_int, fp, dp, fp]
+    lib.tg_bench_pure_b1_c99.restype = None
+    lib.tg_bench_s1_b1_c99.argtypes = [fp, c_int, c_int, c_int, c_flt, c_int, fp, dp, fp]
+    lib.tg_bench_s1_b1_c99.restype = None
+    lib.tg_bench_s2_b1_c99.argtypes = [fp, c_int, c_int, c_int, c_int, c_flt, c_int, fp, dp, fp]
+    lib.tg_bench_s2_b1_c99.restype = None
+    lib.tg_bench_cascade_b1_c99.argtypes = [
+        fp, c_int, c_int, c_int, c_flt, c_int, fp, c_int, c_flt, c_flt,
+        c_int, ctypes.POINTER(TgS2ViewDesc), dp, i32p, i32p,
+    ]
+    lib.tg_bench_cascade_b1_c99.restype = None
+    return lib, lib_path
 
 
-def extract_c99(lib: ctypes.CDLL, x: torch.Tensor, include_homology: int = 0) -> tuple[torch.Tensor, torch.Tensor]:
-    n = x.size(0)
-    x_np = np.ascontiguousarray(x.numpy().reshape(n, 784), dtype=np.float32)
-    f20 = np.zeros((n, 20, 28, 28), dtype=np.float32)
-    inv16 = np.zeros((n, 16), dtype=np.float32)
-    rc = np.zeros(n, dtype=np.int32)
-    lib.az_extract_batch_organ(
-        x_np.ctypes.data, n, 4, ctypes.c_float(0.80), 2, include_homology,
-        0, None, f20.ctypes.data, inv16.ctypes.data, rc.ctypes.data,
+def unpack_c99(lib: ctypes.CDLL, bin_path: Path, specs: list[tuple[int, int, int]]) -> tuple[int, int, np.ndarray]:
+    raw = np.frombuffer(bin_path.read_bytes(), dtype=np.uint8).copy()
+    kinds = np.array([s[0] for s in specs], dtype=np.int32)
+    rows = np.array([s[1] for s in specs], dtype=np.int32)
+    cols = np.array([s[2] for s in specs], dtype=np.int32)
+    n_params = int((rows * cols).sum())
+    arena = np.zeros(n_params, dtype=np.float32)
+    rc = lib.tg_unpack_weight_blob_c99(
+        raw.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
+        int(raw.size),
+        len(specs),
+        kinds.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+        rows.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+        cols.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+        arena.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
     )
-    assert int((rc != 0).sum()) == 0, f"C99 frontend returned non-zero ABSTAIN status on {(rc != 0).sum()} inputs"
-    return torch.from_numpy(f20), torch.from_numpy(inv16)
+    assert rc == n_params, f"C99 fail-closed unpack rejected {bin_path}: rc={rc}, expected={n_params}"
+    return int(raw.size), n_params, arena
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-dir", type=Path, default=HERE / "data")
-    ap.add_argument("--bench-c99", action="store_true", help="Also benchmark pure-C99 single-core B=1 latency for S1")
+    ap.add_argument("--bench-c99", action="store_true", help="Benchmark pure-C99 single-core B=1 latency across all tiers")
+    ap.add_argument("--check-portable-scalar", action="store_true", help="Also verify bit-parity against pure scalar ISO C99 build")
     args = ap.parse_args()
 
-    test_x, test_y = load_mnist_test(args.data_dir)
-    lib = compile_organ()
-    dev = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
-    print(f"[tardigrade-mnist] official MNIST SHA-256 OK | device={dev}")
+    x_np, y_np = load_mnist_test_np(args.data_dir)
+    lib, lib_path = compile_runtime(force_scalar=False)
+    fp = ctypes.POINTER(ctypes.c_float)
+    dp = ctypes.POINTER(ctypes.c_double)
+    i32p = ctypes.POINTER(ctypes.c_int32)
 
-    # 1. Pure zero-organ micro-CNN (6,646 B, 0 B C99 organ)
-    pure = TardigradePureMicro().to(dev).eval()
-    b_pure = load_nf4_binary(pure, HERE / "weights" / "tardigrade_pure_micro_nf4.bin")
-    with torch.no_grad():
-        lp = torch.cat([pure(test_x[i : i + 512].to(dev)).cpu() for i in range(0, 10000, 512)], dim=0)
-    err_p = int((lp.argmax(1) != test_y).sum().item())
-    print(f"  Tardigrade-Pure (0 B C99 organ): {b_pure} B | {100*(1-err_p/10000):.2f}% ({err_p} err)")
+    print(f"[tardigrade-mnist v2.0] official MNIST SHA-256 OK | C99 engine={lib_path.stat().st_size:,} B ({lib_path.name})")
 
-    # 2. Stage-1 INT4 (7,368 B + fixed C99 organ)
-    s1 = TardigradeS1().to(dev).eval()
-    b_s1 = load_s1_int4_binary(s1, HERE / "weights" / "tardigrade_s1_int4.bin")
-    s1_logits = []
-    with torch.no_grad():
-        for i in range(0, 10000, 512):
-            f20, inv16 = extract_c99(lib, test_x[i : i + 512], include_homology=0)
-            s1_logits.append(s1.forward_from_fields20(f20.to(dev), inv16.to(dev)).cpu())
-    ls1 = torch.cat(s1_logits, dim=0)
-    err_s1 = int((ls1.argmax(1) != test_y).sum().item())
-    print(f"  Tardigrade-MNIST S1 (+ C99):     {b_s1} B | {100*(1-err_s1/10000):.2f}% ({err_s1} err)")
+    # 0. Verify fail-closed input & tampered-weight safety traps in C99
+    f_tmp = np.zeros(20 * 784, dtype=np.float32)
+    i_tmp = np.zeros(16, dtype=np.float32)
+    x_nan = x_np[0].copy(); x_nan[42] = np.nan
+    rc_null = lib.tg_extract_single(fp(), 0.80, 2, 0, 0, fp(), f_tmp.ctypes.data_as(fp), i_tmp.ctypes.data_as(fp))
+    rc_nan = lib.tg_extract_single(x_nan.ctypes.data_as(fp), 0.80, 2, 0, 0, fp(), f_tmp.ctypes.data_as(fp), i_tmp.ctypes.data_as(fp))
+    rc_blk = lib.tg_extract_single(np.zeros(784, dtype=np.float32).ctypes.data_as(fp), 0.80, 2, 0, 0, fp(), f_tmp.ctypes.data_as(fp), i_tmp.ctypes.data_as(fp))
+    rc_sat = lib.tg_extract_single(np.ones(784, dtype=np.float32).ctypes.data_as(fp), 0.80, 2, 0, 0, fp(), f_tmp.ctypes.data_as(fp), i_tmp.ctypes.data_as(fp))
+    bad_blob = np.frombuffer((HERE / "weights" / "tardigrade_pure_nf4.bin").read_bytes(), dtype=np.uint8).copy()
+    bad_blob[0] ^= 0xFF
+    kd = np.array([1], dtype=np.int32)
+    rc_tamper = lib.tg_unpack_weight_blob_c99(bad_blob.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)), bad_blob.size, 1, kd.ctypes.data_as(i32p), kd.ctypes.data_as(i32p), kd.ctypes.data_as(i32p), f_tmp.ctypes.data_as(fp))
+    assert [rc_null, rc_nan, rc_blk, rc_sat, rc_tamper] == [1, 2, 3, 4, -1], "Fail-closed safety trap failed"
+    print("  [Safety Traps] 5/5 fail-closed C99 traps verified (NULL=1, NaN=2, Blank=3, Saturated=4, TamperedBlob=-1)")
 
-    # 3. Cascade S1 + S2-k3 (margin < 0.85, 2.40% routed)
-    s2 = TardigradeS2(stem_kernel=3).to(dev).eval()
-    b_s2 = load_nf4_binary(s2, HERE / "weights" / "tardigrade_s2_zp_k3_nf4.bin")
-    p1 = F.softmax(ls1, dim=1)
-    top2 = p1.topk(2, dim=1).values
-    route_idx = torch.nonzero((top2[:, 0] - top2[:, 1]) < 0.85, as_tuple=False).squeeze(1)
-    with torch.no_grad():
-        f20_r, inv16_r = extract_c99(lib, test_x[route_idx], include_homology=1)
-        p2_r = F.softmax(s2.forward_from_fields20(f20_r.to(dev), inv16_r.to(dev)).cpu(), dim=1)
-    pred_c = ls1.argmax(1).clone()
-    pred_c[route_idx] = (0.35 * p1[route_idx] + 0.65 * p2_r).argmax(1)
-    err_c = int((pred_c != test_y).sum().item())
-    print(f"  Tardigrade Cascade (S1+S2-k3):   {b_s1+b_s2} B | {100*(1-err_c/10000):.2f}% ({err_c} err, {route_idx.numel()/100:.2f}% routed)")
+    # 1. Unpack all weights natively in C99
+    b_pure, p_pure, ar_pure = unpack_c99(lib, HERE / "weights" / "tardigrade_pure_nf4.bin", SPECS_PURE)
+    b_s1, p_s1, ar_s1 = unpack_c99(lib, HERE / "weights" / "tardigrade_s1_int4.bin", SPECS_S1)
+    b_cs1, _, ar_cs1 = unpack_c99(lib, HERE / "weights" / "tardigrade_cascade_s1_int4.bin", SPECS_S1)
+    b_s2, p_s2, ar_s2 = unpack_c99(lib, HERE / "weights" / "tardigrade_s2_c0k5_nf4.bin", SPECS_S2_K5)
+
+    # 2. 100% Pure-C99 inference on all 10,000 official MNIST test digits
+    lg_pure = np.zeros((10000, 10), dtype=np.float32)
+    lib.tg_infer_pure_batch_c99(x_np.ctypes.data_as(fp), 10000, 1, ar_pure.ctypes.data_as(fp), lg_pure.ctypes.data_as(fp))
+    err_pure = int((lg_pure.argmax(1) != y_np).sum())
+    print(f"  Tardigrade-Pure (0 B frontend, C99):    {b_pure:5d} B ({p_pure:,} params) | {100*(1-err_pure/10000):.2f}% ({err_pure} err)")
+
+    lg_s1 = np.zeros((10000, 10), dtype=np.float32)
+    st = np.zeros(10000, dtype=np.int32)
+    lib.tg_infer_s1_batch_c99(x_np.ctypes.data_as(fp), 10000, 19, 0.80, 2, ar_s1.ctypes.data_as(fp), lg_s1.ctypes.data_as(fp), st.ctypes.data_as(i32p))
+    assert int((st != 0).sum()) == 0
+    err_s1 = int((lg_s1.argmax(1) != y_np).sum())
+    print(f"  Tardigrade-S1 (INT4 + C99 frontend):    {b_s1:5d} B ({p_s1:,} params) | {100*(1-err_s1/10000):.2f}% ({err_s1} err)")
+
+    desc_s2 = (TgS2ViewDesc * 1)(TgS2ViewDesc(0, 5, 0.85, 0, ar_s2.ctypes.data_as(fp)))
+    pred_cas = np.zeros(10000, dtype=np.int32)
+    rt_cas = np.zeros(10000, dtype=np.int32)
+    lib.tg_infer_cascade_batch_c99(
+        x_np.ctypes.data_as(fp), 10000, 19, 0.80, 2, ar_cs1.ctypes.data_as(fp),
+        1, 3.8, 0.75, 1, desc_s2, pred_cas.ctypes.data_as(i32p), rt_cas.ctypes.data_as(i32p), st.ctypes.data_as(i32p),
+    )
+    assert int((st != 0).sum()) == 0
+    err_cas = int((pred_cas != y_np).sum())
+    print(f"  Tardigrade Cascade-23K (Pure C99):      {b_cs1+b_s2:5d} B (S1+S2-c0k5)   | {100*(1-err_cas/10000):.2f}% ({err_cas} err, {100*rt_cas.mean():.2f}% routed)")
+
+    # 3. 30.10 KB (< 32 KiB L1d) 3-Tardigrade Pure-C99 Jury
+    lg_s2 = np.zeros((10000, 10), dtype=np.float32)
+    lib.tg_infer_s2_batch_c99(x_np.ctypes.data_as(fp), 10000, 0, 5, 0.85, 0, ar_s2.ctypes.data_as(fp), lg_s2.ctypes.data_as(fp), st.ctypes.data_as(i32p))
+
+    def log_sm(z: np.ndarray) -> np.ndarray:
+        m = z.max(axis=1, keepdims=True)
+        return (z - m) - np.log(np.exp(z - m).sum(axis=1, keepdims=True))
+
+    pr_p, pr_1, pr_2 = lg_pure.argmax(1), lg_s1.argmax(1), lg_s2.argmax(1)
+    unan = (pr_p == pr_1) & (pr_1 == pr_2)
+    unan_err = int((pr_1[unan] != y_np[unan]).sum())
+    jury_err = int((((log_sm(lg_pure) + log_sm(lg_s1) + log_sm(lg_s2)) / 3.0).argmax(1) != y_np).sum())
+    print(
+        f"  3-Tardigrade L1 Jury (<32 KiB, C99):    {b_pure+b_s1+b_s2:5d} B ({p_pure+p_s1+p_s2:,} params) | "
+        f"{100*(1-jury_err/10000):.2f}% ({jury_err} err) | Unanimous ({100*unan.mean():.2f}%): {100*(1-unan_err/unan.sum()):.2f}% ({unan_err} err)"
+    )
 
     if args.bench_c99:
-        arrs = [
-            np.ascontiguousarray(t.detach().cpu().numpy().astype(np.float32).reshape(-1))
-            for t in [
-                s1.conv0.weight, s1.gn0.weight, s1.gn0.bias,
-                s1.conv1.weight, s1.gn1.weight, s1.gn1.bias,
-                s1.conv2.weight, s1.gn2.weight, s1.gn2.bias,
-                s1.film.weight, s1.film.bias,
-                s1.cap.weight, s1.cap.bias,
-                s1.ln.weight, s1.ln.bias,
-                s1.fc.weight, s1.fc.bias,
-            ]
-        ]
-        ptrs = [a.ctypes.data for a in arrs]
-        x_np = np.ascontiguousarray(test_x.numpy().reshape(10000, 784), dtype=np.float32)
-        out1 = np.zeros(10, dtype=np.float32)
-        for i in range(50):
-            lib.az_infer_aw8k_single(x_np[i].ctypes.data, ctypes.c_float(0.80), 2, *ptrs, out1.ctypes.data)
-        times_us = []
-        for i in range(500):
-            t0 = time.perf_counter_ns()
-            lib.az_infer_aw8k_single(x_np[i].ctypes.data, ctypes.c_float(0.80), 2, *ptrs, out1.ctypes.data)
-            times_us.append((time.perf_counter_ns() - t0) / 1000.0)
-        out_all = np.zeros((10000, 10), dtype=np.float32)
-        st_all = np.zeros(10000, dtype=np.int32)
-        t0 = time.perf_counter()
-        lib.az_infer_aw8k_batch(x_np.ctypes.data, 10000, ctypes.c_float(0.80), 2, *ptrs, out_all.ctypes.data, st_all.ctypes.data)
-        dt = time.perf_counter() - t0
-        err_c99 = int((out_all.argmax(1) != test_y.numpy()).sum())
-        assert int((st_all != 0).sum()) == 0
-        print(f"  [C99+NEON S1 1-core B=1] median={np.median(times_us):.1f} us | 10k sustained={dt*100:.1f} us/glyph ({10000/dt:.0f} glyphs/s) | {100*(1-err_c99/10000):.2f}% ({err_c99} err)")
+        NB = 500
+        xb = x_np[:NB]
+        us_p = np.zeros(NB, dtype=np.float64)
+        us_1 = np.zeros(NB, dtype=np.float64)
+        us_2 = np.zeros(NB, dtype=np.float64)
+        us_c = np.zeros(NB, dtype=np.float64)
+        t_lg = np.zeros((NB, 10), dtype=np.float32)
+        t_pr = np.zeros(NB, dtype=np.int32)
+        t_rt = np.zeros(NB, dtype=np.int32)
+
+        lib.tg_bench_pure_b1_c99(xb.ctypes.data_as(fp), NB, 60, 1, ar_pure.ctypes.data_as(fp), us_p.ctypes.data_as(dp), t_lg.ctypes.data_as(fp))
+        lib.tg_bench_s1_b1_c99(xb.ctypes.data_as(fp), NB, 60, 19, 0.80, 2, ar_s1.ctypes.data_as(fp), us_1.ctypes.data_as(dp), t_lg.ctypes.data_as(fp))
+        lib.tg_bench_cascade_b1_c99(
+            xb.ctypes.data_as(fp), NB, 60, 19, 0.80, 2, ar_cs1.ctypes.data_as(fp),
+            1, 3.8, 0.75, 1, desc_s2, us_c.ctypes.data_as(dp), t_pr.ctypes.data_as(i32p), t_rt.ctypes.data_as(i32p),
+        )
+        lib.tg_bench_s2_b1_c99(xb.ctypes.data_as(fp), NB, 60, 0, 5, 0.85, 0, ar_s2.ctypes.data_as(fp), us_2.ctypes.data_as(dp), t_lg.ctypes.data_as(fp))
+
+        print(f"  [C99 1-core B=1 Latency] Pure: median={np.median(us_p):.1f} us | S1: median={np.median(us_1):.1f} us | Cascade-23K: median={np.median(us_c):.1f} us (mean={np.mean(us_c):.1f} us) | S2: median={np.median(us_2):.1f} us")
+
+    if args.check_portable_scalar:
+        lib_sc, path_sc = compile_runtime(force_scalar=True)
+        lg_sc = np.zeros((256, 10), dtype=np.float32)
+        lib_sc.tg_infer_s1_batch_c99(x_np[:256].ctypes.data_as(fp), 256, 19, 0.80, 2, ar_s1.ctypes.data_as(fp), lg_sc.ctypes.data_as(fp), st[:256].ctypes.data_as(i32p))
+        mis_sc = int((lg_sc.argmax(1) != lg_s1[:256].argmax(1)).sum())
+        diff_sc = float(np.max(np.abs(lg_sc - lg_s1[:256])))
+        path_sc.unlink(missing_ok=True)
+        assert mis_sc == 0 and diff_sc < 1e-4, f"Scalar C99 parity failed: mis={mis_sc}, diff={diff_sc}"
+        print(f"  [Cross-Arch Scalar C99 Parity] 0/256 mismatches vs SIMD build (max_diff={diff_sc:.2e})")
 
 
 if __name__ == "__main__":

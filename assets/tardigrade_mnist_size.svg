@@ -37,10 +37,11 @@
 <line x1="104" y1="612" x2="1232" y2="612" stroke="#94a3b8" stroke-width="1.4"/>
 <text x="668.0" y="672" font-size="16" font-weight="700" fill="#1e293b" text-anchor="middle">Model Size in Bytes (log scale — learned weights)</text>
 <text x="34" y="327.0" font-size="16" font-weight="700" fill="#1e293b" text-anchor="middle" transform="rotate(-90 34 327.0)">MNIST Test Accuracy (%)</text>
-<line x1="210.2" y1="266.5" x2="538.1" y2="266.5" stroke="#fb923c" stroke-width="2.6" stroke-dasharray="6,4"/>
-<circle cx="538.1" cy="266.5" r="6.5" fill="#fff7ed" stroke="#ea580c" stroke-width="2.4"/>
+<line x1="210.2" y1="266.5" x2="508.0" y2="266.5" stroke="#fb923c" stroke-width="2.4" stroke-dasharray="6,4"/>
+<circle cx="508.0" cy="266.5" r="6.0" fill="#fff7ed" stroke="#ea580c" stroke-width="2.2"/>
+<polyline points="210.2,266.5 373.3,232.0 411.0,220.5" fill="none" stroke="#ea580c" stroke-width="2.6"/>
 <polygon points="221.9,523.4 229.9,531.4 221.9,539.4 213.9,531.4" fill="#64748b" stroke="#ffffff" stroke-width="1.4"/>
-<polygon points="195.5,393.7 206.5,404.7 195.5,415.7 184.5,404.7" fill="#2563eb" stroke="#ffffff" stroke-width="1.8"/>
+<polygon points="202.6,314.1 212.6,324.1 202.6,334.1 192.6,324.1" fill="#2563eb" stroke="#ffffff" stroke-width="1.8"/>
 <polyline points="848.8,266.5 1025.7,139.9 1083.2,93.8" fill="none" stroke="#c8372d" stroke-width="3" stroke-dasharray="10,7"/>
 <rect x="842.3" y="260.0" width="13" height="13" fill="#c8372d" stroke="#ffffff" stroke-width="1.6" rx="1.5"/>
 <rect x="1019.2" y="133.4" width="13" height="13" fill="#c8372d" stroke="#ffffff" stroke-width="1.6" rx="1.5"/>
@@ -49,41 +50,40 @@
 <circle cx="504.6" cy="255.0" r="8" fill="#0f8a5f" stroke="#ffffff" stroke-width="1.8"/>
 <circle cx="1069.9" cy="105.3" r="18" fill="#6ee7b7" opacity="0.45"/>
 <polygon points="1069.9,91.3 1073.5,100.5 1083.2,101.0 1075.6,107.2 1078.2,116.7 1069.9,111.3 1061.7,116.7 1064.2,107.2 1056.6,101.0 1066.4,100.5" fill="#0f8a5f" stroke="#ffffff" stroke-width="1.6"/>
-<circle cx="210.2" cy="266.5" r="24" fill="#fdba74" opacity="0.45"/>
-<polygon points="210.2,249.5 214.4,260.7 226.4,261.3 217.0,268.8 220.2,280.3 210.2,273.7 200.2,280.3 203.4,268.8 194.0,261.3 206.0,260.7" fill="#ea580c" stroke="#ffffff" stroke-width="2"/>
-<line x1="210.2" y1="286.5" x2="210.2" y2="352.9" stroke="#ea580c" stroke-width="1.2" stroke-dasharray="3,3" opacity="0.55"/>
-<line x1="848.8" y1="276.5" x2="848.8" y2="352.9" stroke="#ea580c" stroke-width="1.2" stroke-dasharray="3,3" opacity="0.55"/>
-<line x1="214.2" y1="352.9" x2="844.8" y2="352.9" stroke="#ea580c" stroke-width="2.4" marker-start="url(#arr-orange)" marker-end="url(#arr-orange)"/>
-<rect x="407.5" y="338.9" width="244" height="26" rx="6" fill="#fff7ed" stroke="#fdba74" stroke-width="1.2"/>
-<text x="529.5" y="356.9" font-size="13.5" font-weight="800" fill="#c2410c" text-anchor="middle">88× smaller (8.8× incl. C99)</text>
-<text x="210.2" y="212.5" font-size="15.5" font-weight="800" fill="#c2410c" text-anchor="middle">Tardigrade-MNIST S1</text>
-<text x="210.2" y="231.5" font-size="13.5" font-weight="700" fill="#c2410c" text-anchor="middle">7.4 KB INT4 · 99.68%</text>
-<line x1="210.2" y1="239.5" x2="210.2" y2="248.5" stroke="#ea580c" stroke-width="1.4"/>
-<text x="211.5" y="402.7" font-size="13.2" font-weight="800" fill="#1d4ed8" text-anchor="start">Tardigrade-Pure (0 B C99 frontend)</text>
-<text x="211.5" y="419.7" font-size="12.2" font-weight="600" fill="#1d4ed8" text-anchor="start">6.6 KB NF4 · 99.56% (44 err)</text>
-<text x="538.1" y="292.5" font-size="12.2" font-weight="700" fill="#9a3412" text-anchor="middle">73.4 KB total</text>
-<text x="538.1" y="307.5" font-size="11.2" font-weight="500" fill="#9a3412" text-anchor="middle">(incl. 66 KB C99)</text>
-<text x="504.6" y="227.0" font-size="13.5" font-weight="800" fill="#0f8a5f" text-anchor="middle">Zebra-v3</text>
-<text x="504.6" y="243.0" font-size="12.2" font-weight="600" fill="#0f8a5f" text-anchor="middle">58 KB · 99.69%</text>
-<text x="235.9" y="535.4" font-size="13" font-weight="700" fill="#475569" text-anchor="start">Typical ~8 KB micro-CNN (no organ) · ~99.45%</text>
+<circle cx="210.2" cy="266.5" r="8.5" fill="#ea580c" stroke="#ffffff" stroke-width="1.8"/>
+<circle cx="411.0" cy="220.5" r="8.0" fill="#0284c7" stroke="#ffffff" stroke-width="1.8"/>
+<circle cx="373.3" cy="232.0" r="20" fill="#fdba74" opacity="0.45"/>
+<polygon points="373.3,217.0 377.2,226.7 387.6,227.4 379.5,234.0 382.1,244.1 373.3,238.5 364.5,244.1 367.1,234.0 359.1,227.4 369.5,226.7" fill="#ea580c" stroke="#ffffff" stroke-width="2"/>
+<line x1="210.2" y1="278.5" x2="210.2" y2="399.0" stroke="#ea580c" stroke-width="1.2" stroke-dasharray="3,3" opacity="0.55"/>
+<line x1="848.8" y1="276.5" x2="848.8" y2="399.0" stroke="#ea580c" stroke-width="1.2" stroke-dasharray="3,3" opacity="0.55"/>
+<line x1="214.2" y1="399.0" x2="844.8" y2="399.0" stroke="#ea580c" stroke-width="2.4" marker-start="url(#arr-orange)" marker-end="url(#arr-orange)"/>
+<rect x="403.5" y="385.0" width="252" height="26" rx="6" fill="#fff7ed" stroke="#fdba74" stroke-width="1.2"/>
+<text x="529.5" y="403.0" font-size="13.5" font-weight="800" fill="#c2410c" text-anchor="middle">88× smaller (10.9× incl. C99)</text>
+<text x="210.2" y="242.5" font-size="13.2" font-weight="800" fill="#c2410c" text-anchor="middle">S1: 7.4 KB · 99.68%</text>
+<text x="355.3" y="210.0" font-size="13.8" font-weight="800" fill="#c2410c" text-anchor="end">Cascade-23K: 23.1 KB · 99.71%</text>
+<text x="423.0" y="206.5" font-size="12.8" font-weight="800" fill="#0369a1" text-anchor="start">3-Brain L1 Jury: 30.1 KB · 99.72% (99.88% unan.)</text>
+<text x="216.6" y="329.1" font-size="13.0" font-weight="800" fill="#1d4ed8">Tardigrade-Pure (0 B frontend): 7.0 KB · 99.63%</text>
+<text x="508.0" y="292.5" font-size="12.0" font-weight="700" fill="#9a3412" text-anchor="middle">59.4 KB S1+C99</text>
+<text x="518.6" y="269.0" font-size="13.2" font-weight="800" fill="#0f8a5f">Zebra-v3 (58 KB · 99.69%)</text>
+<text x="235.9" y="535.4" font-size="13" font-weight="700" fill="#475569">Typical ~8 KB micro-CNN (no frontend) · ~99.45%</text>
 <text x="848.8" y="293.5" font-size="13.5" font-weight="800" fill="#b91c1c" text-anchor="middle">Efficient-CapsNet</text>
 <text x="848.8" y="310.5" font-size="12.5" font-weight="600" fill="#b91c1c" text-anchor="middle">647 KB · 99.68%</text>
-<text x="1039.7" y="155.9" font-size="13.2" font-weight="800" fill="#b91c1c" text-anchor="start">An et al. (M5)</text>
-<text x="1039.7" y="172.9" font-size="12.2" font-weight="600" fill="#b91c1c" text-anchor="start">2.24 MB · 99.79%*</text>
+<text x="1039.7" y="155.9" font-size="13.2" font-weight="800" fill="#b91c1c">An et al. (M5)</text>
+<text x="1039.7" y="172.9" font-size="12.2" font-weight="600" fill="#b91c1c">2.24 MB · 99.79%*</text>
 <text x="1047.9" y="91.3" font-size="13.8" font-weight="800" fill="#0f8a5f" text-anchor="end">Zebra-v5 (8-view)</text>
 <text x="1047.9" y="108.3" font-size="12.2" font-weight="600" fill="#0f8a5f" text-anchor="end">3.05 MB · 99.82%</text>
-<text x="1097.2" y="91.8" font-size="13.2" font-weight="800" fill="#b91c1c" text-anchor="start">Byerly HVC</text>
-<text x="1097.2" y="108.8" font-size="12.2" font-weight="600" fill="#b91c1c" text-anchor="start">3.35 MB · 99.83%*</text>
-<rect x="827" y="454" width="390" height="144" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
-<polygon points="851.0,469.0 853.4,474.8 859.6,475.2 854.8,479.2 856.3,485.3 851.0,482.0 845.7,485.3 847.2,479.2 842.4,475.2 848.6,474.8" fill="#ea580c"/>
-<text x="871" y="483" font-size="12.8" font-weight="700" fill="#1e293b">Tardigrade-MNIST S1 (7.4 KB learned)</text>
-<circle cx="851" cy="503" r="5.5" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
-<text x="871" y="508" font-size="12.8" font-weight="600" fill="#1e293b">Tardigrade S1 total (73.4 KB incl. C99)</text>
-<polygon points="851,520 858,527 851,534 844,527" fill="#2563eb"/>
-<text x="871" y="532" font-size="12.8" font-weight="700" fill="#1e293b">Tardigrade-Pure (6.6 KB, 0 B C99)</text>
-<line x1="839" y1="554" x2="863" y2="554" stroke="#0f8a5f" stroke-width="3.2"/>
-<text x="871" y="559" font-size="12.8" font-weight="600" fill="#1e293b">Zebra-MNIST (FP32)</text>
-<line x1="839" y1="579" x2="863" y2="579" stroke="#c8372d" stroke-width="2.8" stroke-dasharray="7,5"/>
-<text x="871" y="584" font-size="12.8" font-weight="600" fill="#1e293b">Published baselines (FP32)</text>
+<text x="1097.2" y="91.8" font-size="13.2" font-weight="800" fill="#b91c1c">Byerly HVC</text>
+<text x="1097.2" y="108.8" font-size="12.2" font-weight="600" fill="#b91c1c">3.35 MB · 99.83%*</text>
+<rect x="822" y="454" width="395" height="144" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+<polygon points="846.0,469.0 848.4,474.8 854.6,475.2 849.8,479.2 851.3,485.3 846.0,482.0 840.7,485.3 842.2,479.2 837.4,475.2 843.6,474.8" fill="#ea580c"/>
+<text x="866" y="483" font-size="12.8" font-weight="700" fill="#1e293b">Tardigrade v2.0 S1 / Cascade-23K (Pure C99)</text>
+<circle cx="846" cy="503" r="5.5" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+<text x="866" y="508" font-size="12.8" font-weight="600" fill="#1e293b">Tardigrade S1 total (59.4 KB incl. 52.1 KB C99)</text>
+<polygon points="846,520 853,527 846,534 839,527" fill="#2563eb"/>
+<text x="866" y="532" font-size="12.8" font-weight="700" fill="#1e293b">Tardigrade-Pure (7.0 KB, 0 B frontend, C99)</text>
+<line x1="834" y1="554" x2="858" y2="554" stroke="#0f8a5f" stroke-width="3.2"/>
+<text x="866" y="559" font-size="12.8" font-weight="600" fill="#1e293b">Zebra-MNIST (FP32)</text>
+<line x1="834" y1="579" x2="858" y2="579" stroke="#c8372d" stroke-width="2.8" stroke-dasharray="7,5"/>
+<text x="866" y="584" font-size="12.8" font-weight="600" fill="#1e293b">Published baselines (FP32)</text>
 <text x="104" y="706" font-size="11.5" fill="#64748b">Log-scale model size (decimal: 1 KB = 1,000 B, 1 MB = 1,000,000 B). Zebra-MNIST learned weights exclude its C99 frontend. *Published single-model accuracy.</text>
 </svg>
