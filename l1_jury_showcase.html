@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tardigrade-MNIST: 3 AI Brains in One 32 KB L1 Cache</title>
+<style>
+  :root {
+    --bg: #0b1020; --card: #131a30; --card2: #192340; --text: #eef2ff;
+    --muted: #9aa7c7; --accent: #38bdf8; --green: #34d399; --amber: #fbbf24;
+    --red: #fb7185; --border: rgba(255,255,255,0.09);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top, #152042 0%, var(--bg) 60%); color: var(--text); line-height: 1.55; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 36px 20px 64px; }
+  .badge { display: inline-block; padding: 4px 12px; border-radius: 999px; background: rgba(56,189,248,0.14);
+    color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+  h1 { font-size: clamp(26px, 4.5vw, 42px); line-height: 1.12; margin: 14px 0 12px; }
+  .lead { font-size: 17px; color: var(--muted); max-width: 760px; margin-bottom: 28px; }
+  .grid { display: grid; gap: 18px; }
+  .g2 { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+  .g3 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+  .stat-num { font-size: 34px; font-weight: 800; line-height: 1.1; margin: 6px 0; }
+  .stat-lbl { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .green { color: var(--green); } .amber { color: var(--amber); } .red { color: var(--red); } .blue { color: var(--accent); }
+  h2 { font-size: 21px; margin: 34px 0 10px; }
+  p.sub { color: var(--muted); margin-top: 0; margin-bottom: 16px; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+  button { cursor: pointer; border: 1px solid var(--border); background: var(--card2); color: var(--text);
+    padding: 9px 15px; border-radius: 10px; font-weight: 600; font-size: 14px; }
+  button.active { background: rgba(56,189,248,0.2); border-color: var(--accent); color: var(--accent); }
+  button.danger.active { background: rgba(251,113,133,0.2); border-color: var(--red); color: var(--red); }
+  .digit-card { background: var(--card2); border: 1px solid var(--border); border-radius: 14px; padding: 15px; display: flex; flex-direction: column; gap: 12px; }
+  .digit-head { display: flex; gap: 14px; align-items: center; }
+  canvas.glyph { width: 84px; height: 84px; image-rendering: pixelated; border-radius: 10px; border: 1px solid var(--border); background: #000; }
+  .votes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+  .vote-box { background: rgba(0,0,0,0.28); border-radius: 10px; padding: 8px 6px; border: 1px solid var(--border); font-size: 12px; }
+  .vote-val { font-size: 20px; font-weight: 800; margin-top: 2px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">Tardigrade-MNIST • 29.3 KiB Total Weights</span>
+  <h1>Three Tiny AI Brains Inside One 32 KB L1 Cache</h1>
+  <p class="lead">
+    All three public Tardigrade models (<strong>Pure 6.6 KB</strong> + <strong>S1 7.4 KB</strong> + <strong>S2-k3 16.0 KB</strong> = <strong>29,980 bytes</strong>)
+    fit together inside a single 32 KB CPU L1 cache—catching their own mistakes via disagreement and surviving a hacked peer.
+  </p>
+  <div class="grid g3">
+    <div class="card"><div class="stat-lbl">3-Brain Total Weights</div><div class="stat-num blue">29.3 KiB</div><div>29,980 B (fits inside 32 KiB L1d)</div></div>
+    <div class="card"><div class="stat-lbl">Unanimous Agreement</div><div class="stat-num green" id="stat-unan">—</div><div id="stat-unan-sub">—</div></div>
+    <div class="card"><div class="stat-lbl">If 1 Brain Is Hacked</div><div class="stat-num amber" id="stat-byz">—</div><div>Single hacked brain collapses to <span id="stat-hack">—</span></div></div>
+  </div>
+
+  <h2>1. Adversarial Resilience: "What If One Brain Gets Hacked?"</h2>
+  <p class="sub">Toggle between healthy operation, a silently poisoned model, and a noise-spoofed sensor on 10,000 MNIST digits.</p>
+  <div class="card">
+    <div class="btn-row">
+      <button id="btn-clean" class="active" onclick="setByz('clean')">Healthy (All 3)</button>
+      <button id="btn-hack" class="danger" onclick="setByz('hack')">Attack A: S1 Poisoned</button>
+      <button id="btn-spoof" class="danger" onclick="setByz('spoof')">Attack B: S1 Fed Static Noise</button>
+    </div>
+    <div id="byz-panel" class="grid g3" style="margin-top:12px;"></div>
+  </div>
+
+  <h2>2. Real Handwritten Digits Where Tiny Brains Rescue Each Other</h2>
+  <p class="sub">Actual 28×28 MNIST test digits evaluated by all three models.</p>
+  <div id="samples-grid" class="grid g2"></div>
+
+  <h2>3. Messy Real-World Corruptions (10,000 Digits Each)</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>Corruption</th><th>Pure (6.6 KB)</th><th>S1 (7.4 KB)</th><th>S2-k3 (16.0 KB)</th><th>3-Brain Jury</th><th>Unanimous</th></tr></thead>
+      <tbody id="corr-tbody"></tbody>
+    </table>
+  </div>
+</div>
+<script>
+const DATA = {"total_weight_bytes": 29980, "single": {"pure": {"bytes": 6646, "errors": 44, "acc_pct": 99.56}, "s1": {"bytes": 7368, "errors": 33, "acc_pct": 99.67}, "s2": {"bytes": 15966, "errors": 38, "acc_pct": 99.62}}, "clean_jury": {"n": 10000, "unanimous_count": 9942, "unanimous_pct": 99.42, "unanimous_errors": 13, "unanimous_acc_pct": 99.8692, "disagreed_count": 58, "vote_all_errors": 29, "vote_all_acc_pct": 99.71, "fused_logodds_errors": 30, "fused_logodds_acc_pct": 99.7}, "byzantine": {"hacked_single_errors": 9999, "hacked_single_acc_pct": 0.01, "hacked_jury": {"n": 10000, "unanimous_count": 0, "unanimous_pct": 0.0, "unanimous_errors": 0, "unanimous_acc_pct": 100.0, "disagreed_count": 10000, "vote_all_errors": 33, "vote_all_acc_pct": 99.67, "fused_logodds_errors": 51, "fused_logodds_acc_pct": 99.49}, "spoofed_single_errors": 9032, "spoofed_single_acc_pct": 9.68, "spoofed_jury": {"n": 10000, "unanimous_count": 965, "unanimous_pct": 9.65, "unanimous_errors": 1, "unanimous_acc_pct": 99.8964, "disagreed_count": 9035, "vote_all_errors": 37, "vote_all_acc_pct": 99.63, "fused_logodds_errors": 51, "fused_logodds_acc_pct": 99.49}}, "corruptions": {"salt_pepper_10pct": {"pure_acc_pct": 89.71, "s1_acc_pct": 85.06, "s2_acc_pct": 85.84, "jury_fused_acc_pct": 91.22, "jury_unanimous_acc_pct": 98.0973, "jury_unanimous_pct": 77.26}, "occluded_6x6_hole": {"pure_acc_pct": 87.36, "s1_acc_pct": 93.08, "s2_acc_pct": 95.11, "jury_fused_acc_pct": 93.93, "jury_unanimous_acc_pct": 96.9049, "jury_unanimous_pct": 87.88}, "dim_ink_25pct": {"pure_acc_pct": 78.6, "s1_acc_pct": 89.45, "s2_acc_pct": 96.59, "jury_fused_acc_pct": 94.34, "jury_unanimous_acc_pct": 99.0552, "jury_unanimous_pct": 73.03}, "shifted_2px": {"pure_acc_pct": 98.77, "s1_acc_pct": 99.65, "s2_acc_pct": 99.64, "jury_fused_acc_pct": 99.69, "jury_unanimous_acc_pct": 99.8683, "jury_unanimous_pct": 98.69}}, "samples": [{"tag": "pure_fooled_jury_saves", "index": 1112, "true_label": 4, "pred_pure": 6, "pred_s1": 4, "pred_s2": 4, "pixels_u8": [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 211, 255, 155, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 128, 251, 254, 253, 80, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 151, 254, 254, 234, 39, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 94, 249, 254, 254, 160, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 40, 225, 254, 254, 200, 34, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 195, 254, 254, 253, 111, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 201, 254, 254, 254, 161, 0, 2, 114, 150, 38, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 172, 254, 254, 254, 169, 18, 0, 118, 254, 254, 199, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 9, 138, 254, 254, 254, 199, 19, 0, 69, 249, 254, 254, 200, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 161, 254, 254, 254, 241, 57, 0, 33, 216, 254, 254, 254, 137, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 77, 233, 254, 254, 243, 66, 0, 6, 168, 254, 254, 254, 254, 213, 88, 6, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 228, 254, 254, 244, 67, 0, 0, 121, 254, 254, 254, 254, 254, 254, 254, 155, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 46, 246, 254, 254, 95, 5, 5, 77, 245, 254, 254, 254, 254, 254, 254, 254, 225, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 43, 245, 254, 254, 254, 254, 254, 254, 254, 254, 254, 254, 254, 254, 254, 241, 95, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 204, 254, 254, 254, 254, 254, 254, 254, 254, 254, 254, 254, 189, 168, 51, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 30, 194, 254, 254, 254, 254, 254, 254, 254, 231, 167, 83, 1, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 5, 43, 220, 254, 254, 254, 254, 135, 21, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 187, 254, 254, 254, 176, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 211, 254, 254, 225, 72, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 91, 226, 165, 38, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]}, {"tag": "s1_fooled_jury_saves", "index": 447, "true_label": 4, "pred_pure": 4, "pred_s1": 9, "pred_s2": 4, "pixels_u8": [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 39, 155, 183, 253, 156, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 145, 244, 252, 252, 252, 225, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 45, 149, 249, 252, 252, 252, 252, 176, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 43, 233, 252, 252, 252, 252, 252, 239, 63, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 43, 144, 227, 253, 252, 252, 252, 252, 252, 212, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 179, 252, 252, 253, 229, 99, 231, 252, 252, 141, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 37, 186, 252, 252, 252, 253, 218, 202, 252, 252, 252, 239, 85, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 22, 145, 252, 252, 252, 252, 253, 252, 252, 252, 252, 252, 252, 225, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 47, 230, 252, 252, 252, 252, 252, 253, 252, 252, 252, 241, 140, 106, 95, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 50, 171, 252, 252, 252, 252, 252, 252, 253, 252, 252, 209, 25, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 51, 240, 253, 253, 253, 253, 253, 253, 253, 255, 253, 209, 92, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 107, 252, 252, 252, 252, 252, 184, 151, 252, 253, 252, 103, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 107, 252, 252, 178, 130, 26, 10, 14, 252, 253, 212, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 17, 39, 39, 8, 0, 0, 23, 215, 252, 215, 29, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 132, 252, 252, 99, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 30, 228, 249, 198, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 144, 252, 217, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 54, 252, 235, 39, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 54, 252, 225, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 26, 210, 225, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]}, {"tag": "disagreement_catches_error", "index": 447, "true_label": 4, "pred_pure": 4, "pred_s1": 9, "pred_s2": 4, "pixels_u8": [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 39, 155, 183, 253, 156, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 145, 244, 252, 252, 252, 225, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 45, 149, 249, 252, 252, 252, 252, 176, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 43, 233, 252, 252, 252, 252, 252, 239, 63, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 43, 144, 227, 253, 252, 252, 252, 252, 252, 212, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 179, 252, 252, 253, 229, 99, 231, 252, 252, 141, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 37, 186, 252, 252, 252, 253, 218, 202, 252, 252, 252, 239, 85, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 22, 145, 252, 252, 252, 252, 253, 252, 252, 252, 252, 252, 252, 225, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 47, 230, 252, 252, 252, 252, 252, 253, 252, 252, 252, 241, 140, 106, 95, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 50, 171, 252, 252, 252, 252, 252, 252, 253, 252, 252, 209, 25, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 51, 240, 253, 253, 253, 253, 253, 253, 253, 255, 253, 209, 92, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 107, 252, 252, 252, 252, 252, 184, 151, 252, 253, 252, 103, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 107, 252, 252, 178, 130, 26, 10, 14, 252, 253, 212, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 17, 39, 39, 8, 0, 0, 23, 215, 252, 215, 29, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 132, 252, 252, 99, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 30, 228, 249, 198, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 144, 252, 217, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 54, 252, 235, 39, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 54, 252, 225, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 26, 210, 225, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]}, {"tag": "unanimous_confident", "index": 0, "true_label": 7, "pred_pure": 7, "pred_s1": 7, "pred_s2": 7, "pixels_u8": [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 84, 185, 159, 151, 60, 36, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 222, 254, 254, 254, 254, 241, 198, 198, 198, 198, 198, 198, 198, 198, 170, 52, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 67, 114, 72, 114, 163, 227, 254, 225, 254, 254, 254, 250, 229, 254, 254, 140, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 17, 66, 14, 67, 67, 67, 59, 21, 236, 254, 106, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 83, 253, 209, 18, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 22, 233, 255, 83, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 129, 254, 238, 44, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 59, 249, 254, 62, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 133, 254, 187, 5, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 205, 248, 58, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 126, 254, 182, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 75, 251, 240, 57, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19, 221, 254, 166, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 203, 254, 219, 35, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 38, 254, 254, 77, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 31, 224, 254, 115, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 133, 254, 254, 52, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 61, 242, 254, 254, 52, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 121, 254, 254, 219, 40, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 121, 254, 207, 18, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]}]};
+document.getElementById('stat-unan').textContent = DATA.clean_jury.unanimous_acc_pct.toFixed(2) + '%';
+document.getElementById('stat-unan-sub').textContent = DATA.clean_jury.unanimous_errors + ' errors in ' + DATA.clean_jury.unanimous_count + ' agreed digits';
+document.getElementById('stat-byz').textContent = DATA.byzantine.hacked_jury.vote_all_acc_pct.toFixed(2) + '%';
+document.getElementById('stat-hack').textContent = DATA.byzantine.hacked_single_acc_pct.toFixed(2) + '%';
+
+function setByz(m) {
+  ['clean','hack','spoof'].forEach(k => document.getElementById('btn-'+k).classList.toggle('active', k===m));
+  let sAcc, sErr, jAcc, jErr, note;
+  if (m==='clean') {
+    sAcc = DATA.single.s1.acc_pct; sErr = DATA.single.s1.errors;
+    jAcc = DATA.clean_jury.vote_all_acc_pct; jErr = DATA.clean_jury.vote_all_errors;
+    note = 'All 3 brains healthy. Unanimous agreement reaches ' + DATA.clean_jury.unanimous_acc_pct.toFixed(2) + '%.';
+  } else if (m==='hack') {
+    sAcc = DATA.byzantine.hacked_single_acc_pct; sErr = DATA.byzantine.hacked_single_errors;
+    jAcc = DATA.byzantine.hacked_jury.vote_all_acc_pct; jErr = DATA.byzantine.hacked_jury.vote_all_errors;
+    note = 'S1 was silently poisoned. The 3-brain jury outvotes it and holds ' + jAcc.toFixed(2) + '%.';
+  } else {
+    sAcc = DATA.byzantine.spoofed_single_acc_pct; sErr = DATA.byzantine.spoofed_single_errors;
+    jAcc = DATA.byzantine.spoofed_jury.vote_all_acc_pct; jErr = DATA.byzantine.spoofed_jury.vote_all_errors;
+    note = 'S1 was fed pure static noise. The other two brains ignore it and hold ' + jAcc.toFixed(2) + '%.';
+  }
+  document.getElementById('byz-panel').innerHTML = `
+    <div class="card" style="background:var(--card2)"><div class="stat-lbl">Single Model</div><div class="stat-num ${sAcc<50?'red':'blue'}">${sAcc.toFixed(2)}%</div><div>${sErr.toLocaleString()} errors</div></div>
+    <div class="card" style="background:var(--card2)"><div class="stat-lbl">3-Brain Jury (29.3 KiB)</div><div class="stat-num green">${jAcc.toFixed(2)}%</div><div>${jErr.toLocaleString()} errors</div></div>
+    <div class="card" style="background:var(--card2)"><div class="stat-lbl">Summary</div><div style="font-size:14px;margin-top:8px;">${note}</div></div>`;
+}
+
+const labels = {pure_fooled_jury_saves:'Pure Fooled — S1+S2 Save It', s1_fooled_jury_saves:'S1 Fooled — Pure+S2 Save It', disagreement_catches_error:'Disagreement Flags Ambiguity', unanimous_confident:'All 3 Agree'};
+DATA.samples.forEach((s, i) => {
+  const card = document.createElement('div'); card.className = 'digit-card';
+  const cid = 'g-'+i;
+  card.innerHTML = `
+    <div class="digit-head"><canvas id="${cid}" class="glyph" width="28" height="28"></canvas>
+      <div><div style="font-size:12px;color:var(--accent);font-weight:700;text-transform:uppercase;">${labels[s.tag]||s.tag}</div>
+      <div style="font-size:20px;font-weight:800;margin:4px 0;">True Digit: ${s.true_label}</div>
+      <div style="font-size:12px;color:var(--muted);">MNIST #${s.index}</div></div></div>
+    <div class="votes">
+      <div class="vote-box"><div>Pure (6.6K)</div><div class="vote-val ${s.pred_pure===s.true_label?'green':'red'}">${s.pred_pure}</div></div>
+      <div class="vote-box"><div>S1 (7.4K)</div><div class="vote-val ${s.pred_s1===s.true_label?'green':'red'}">${s.pred_s1}</div></div>
+      <div class="vote-box"><div>S2 (16.0K)</div><div class="vote-val ${s.pred_s2===s.true_label?'green':'red'}">${s.pred_s2}</div></div>
+    </div>`;
+  document.getElementById('samples-grid').appendChild(card);
+  const ctx = document.getElementById(cid).getContext('2d');
+  const img = ctx.createImageData(28, 28);
+  for (let r=0; r<28; r++) for (let c=0; c<28; c++) {
+    const v = s.pixels_u8[r][c], p = (r*28+c)*4;
+    img.data[p]=v; img.data[p+1]=v; img.data[p+2]=v; img.data[p+3]=255;
+  }
+  ctx.putImageData(img, 0, 0);
+});
+
+const cnames = {salt_pepper_10pct:'10% Static Snow', occluded_6x6_hole:'6×6 Occlusion Hole', dim_ink_25pct:'Dim Ink (25% Contrast)', shifted_2px:'2-Pixel Shift'};
+for (const [k, v] of Object.entries(DATA.corruptions)) {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td><strong>${cnames[k]||k}</strong></td><td>${v.pure_acc_pct.toFixed(2)}%</td><td>${v.s1_acc_pct.toFixed(2)}%</td><td>${v.s2_acc_pct.toFixed(2)}%</td>
+    <td class="green"><strong>${v.jury_fused_acc_pct.toFixed(2)}%</strong></td><td class="blue">${v.jury_unanimous_acc_pct.toFixed(2)}% (${v.jury_unanimous_pct.toFixed(1)}%)</td>`;
+  document.getElementById('corr-tbody').appendChild(tr);
+}
+setByz('clean');
+</script>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="740" viewBox="0 0 1440 740">
+<defs>
+  <style>text { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif; }</style>
+  <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/></marker>
+</defs>
+<rect width="1440" height="740" fill="#ffffff"/>
+<text x="56" y="46" font-size="24" font-weight="800" fill="#0f172a">3 Tardigrades in One 32 KiB L1 Cache: Cooperation, Size &amp; Timing</text>
+<text x="56" y="72" font-size="14.5" font-weight="500" fill="#475569">Pure (6.6 KB) + S1 (7.4 KB) + S2-k3 (16.0 KB) = 29.98 KB total learned weights · Measured on Apple M2 (1 core, B=1) &amp; MNIST 10k</text>
+<rect x="88" y="110" width="201.6" height="520" fill="#eff6ff"/>
+<line x1="289.6" y1="110" x2="289.6" y2="630" stroke="#2563eb" stroke-width="2" stroke-dasharray="6,5"/>
+<text x="102.0" y="240" font-size="13" font-weight="800" fill="#1d4ed8" text-anchor="start">32 KiB Phone L1 Cache Zone</text>
+<text x="102.0" y="257" font-size="11.5" font-weight="600" fill="#3b82f6" text-anchor="start">All 3 fit inside (29.98 KB)</text>
+<line x1="98.7" y1="110" x2="98.7" y2="630" stroke="#e2e8f0" stroke-width="1"/>
+<text x="98.7" y="654" font-size="12.5" font-weight="600" fill="#334155" text-anchor="middle">5 KB</text>
+<line x1="169.1" y1="110" x2="169.1" y2="630" stroke="#e2e8f0" stroke-width="1"/>
+<text x="169.1" y="654" font-size="12.5" font-weight="600" fill="#334155" text-anchor="middle">10 KB</text>
+<line x1="280.7" y1="110" x2="280.7" y2="630" stroke="#e2e8f0" stroke-width="1"/>
+<text x="280.7" y="654" font-size="12.5" font-weight="600" fill="#334155" text-anchor="middle">30 KB</text>
+<line x1="403.0" y1="110" x2="403.0" y2="630" stroke="#e2e8f0" stroke-width="1"/>
+<text x="403.0" y="654" font-size="12.5" font-weight="600" fill="#334155" text-anchor="middle">100 KB</text>
+<line x1="566.4" y1="110" x2="566.4" y2="630" stroke="#e2e8f0" stroke-width="1"/>
+<text x="566.4" y="654" font-size="12.5" font-weight="600" fill="#334155" text-anchor="middle">500 KB</text>
+<line x1="636.8" y1="110" x2="636.8" y2="630" stroke="#e2e8f0" stroke-width="1"/>
+<text x="636.8" y="654" font-size="12.5" font-weight="600" fill="#334155" text-anchor="middle">1 MB</text>
+<line x1="748.4" y1="110" x2="748.4" y2="630" stroke="#e2e8f0" stroke-width="1"/>
+<text x="748.4" y="654" font-size="12.5" font-weight="600" fill="#334155" text-anchor="middle">3 MB</text>
+<line x1="88" y1="588.9" x2="848" y2="588.9" stroke="#e2e8f0" stroke-width="1"/>
+<text x="78" y="592.9" font-size="12.5" font-weight="600" fill="#334155" text-anchor="end">99.55%</text>
+<line x1="88" y1="520.5" x2="848" y2="520.5" stroke="#e2e8f0" stroke-width="1"/>
+<text x="78" y="524.5" font-size="12.5" font-weight="600" fill="#334155" text-anchor="end">99.60%</text>
+<line x1="88" y1="452.1" x2="848" y2="452.1" stroke="#e2e8f0" stroke-width="1"/>
+<text x="78" y="456.1" font-size="12.5" font-weight="600" fill="#334155" text-anchor="end">99.65%</text>
+<line x1="88" y1="383.7" x2="848" y2="383.7" stroke="#e2e8f0" stroke-width="1"/>
+<text x="78" y="387.7" font-size="12.5" font-weight="600" fill="#334155" text-anchor="end">99.70%</text>
+<line x1="88" y1="315.3" x2="848" y2="315.3" stroke="#e2e8f0" stroke-width="1"/>
+<text x="78" y="319.3" font-size="12.5" font-weight="600" fill="#334155" text-anchor="end">99.75%</text>
+<line x1="88" y1="246.8" x2="848" y2="246.8" stroke="#e2e8f0" stroke-width="1"/>
+<text x="78" y="250.8" font-size="12.5" font-weight="600" fill="#334155" text-anchor="end">99.80%</text>
+<line x1="88" y1="178.4" x2="848" y2="178.4" stroke="#e2e8f0" stroke-width="1"/>
+<text x="78" y="182.4" font-size="12.5" font-weight="600" fill="#334155" text-anchor="end">99.85%</text>
+<line x1="88" y1="110.0" x2="848" y2="110.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="78" y="114.0" font-size="12.5" font-weight="600" fill="#334155" text-anchor="end">99.90%</text>
+<rect x="88" y="110" width="760" height="520" fill="none" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="468.0" y="684" font-size="14.5" font-weight="700" fill="#1e293b" text-anchor="middle">Learned Weights Size (KB, log scale)</text>
+<text x="28" y="370.0" font-size="14.5" font-weight="700" fill="#1e293b" text-anchor="middle" transform="rotate(-90 28 370.0)">MNIST Test Accuracy (%)</text>
+<polyline points="592.6,411.1 718.6,260.5 759.5,205.8" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="8,6"/>
+<rect x="586.6" y="405.1" width="12" height="12" fill="#dc2626" stroke="#fff" stroke-width="1.5" rx="1.5"/>
+<rect x="712.6" y="254.5" width="12" height="12" fill="#dc2626" stroke="#fff" stroke-width="1.5" rx="1.5"/>
+<rect x="753.5" y="199.8" width="12" height="12" fill="#dc2626" stroke="#fff" stroke-width="1.5" rx="1.5"/>
+<text x="592.6" y="435.1" font-size="12" font-weight="700" fill="#b91c1c" text-anchor="middle">Efficient-CapsNet</text>
+<text x="592.6" y="450.1" font-size="11" fill="#b91c1c" text-anchor="middle">647 KB · 99.68%</text>
+<text x="706.6" y="278.5" font-size="12" font-weight="700" fill="#b91c1c" text-anchor="end">An et al. (M5)</text>
+<text x="706.6" y="293.5" font-size="11" fill="#b91c1c" text-anchor="end">2.24 MB · 99.79%*</text>
+<text x="771.5" y="207.8" font-size="12" font-weight="700" fill="#b91c1c" text-anchor="start">Byerly HVC</text>
+<text x="771.5" y="222.8" font-size="11" fill="#b91c1c" text-anchor="start">3.35 MB · 99.83%*</text>
+<polyline points="347.6,397.4 750.1,219.5" fill="none" stroke="#059669" stroke-width="2.6"/>
+<circle cx="347.6" cy="397.4" r="7" fill="#059669" stroke="#fff" stroke-width="1.6"/>
+<circle cx="750.1" cy="219.5" r="7" fill="#059669" stroke="#fff" stroke-width="1.6"/>
+<text x="357.6" y="415.4" font-size="12" font-weight="700" fill="#047857">Zebra-v3 (58 KB · 99.69%)</text>
+<text x="738.1" y="207.5" font-size="12" font-weight="700" fill="#047857" text-anchor="end">Zebra-v5 (3.05 MB · 99.82%)</text>
+<line x1="280.6" y1="360.0" x2="280.6" y2="167.1" stroke="#0284c7" stroke-width="2.4" stroke-dasharray="4,3" marker-end="url(#arr-blue)"/>
+<polygon points="127.6,566.3 136.6,575.3 127.6,584.3 118.6,575.3" fill="#2563eb" stroke="#fff" stroke-width="1.6"/>
+<circle cx="138.1" cy="411.1" r="8" fill="#ea580c" stroke="#fff" stroke-width="1.6"/>
+<circle cx="255.2" cy="397.4" r="7" fill="#f97316" stroke="#fff" stroke-width="1.6"/>
+<circle cx="280.6" cy="370.0" r="8.5" fill="#0284c7" stroke="#fff" stroke-width="1.8"/>
+<circle cx="280.6" cy="151.1" r="28" fill="#bae6fd" opacity="0.38"/>
+<circle cx="280.6" cy="151.1" r="6" fill="#0284c7" stroke="#fff" stroke-width="1.6"/>
+<g transform="translate(258.6,139.1) scale(0.480)">
+  <ellipse cx="0" cy="24" rx="34" ry="5.5" fill="#bfdbfe" opacity="0.55"/>
+  <g fill="#3b82f6" stroke="#1e3a8a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M -22 10 L -26 21 L -20 22 L -16 12 Z"/>
+    <path d="M -8 12 L -10 23 L -4 23 L -2 13 Z"/>
+    <path d="M 8 12 L 6 23 L 12 23 L 14 12 Z"/>
+    <path d="M 22 10 L 23 20 L 29 19 L 27 9 Z"/>
+  </g>
+  <rect x="-34" y="-16" width="66" height="32" rx="16" fill="#60a5fa" stroke="#1e3a8a" stroke-width="2.4"/>
+  <path d="M -14 -14 Q -10 0 -14 14" fill="none" stroke="#1d4ed8" stroke-width="1.8" opacity="0.65"/>
+  <path d="M 2 -15 Q 6 0 2 15" fill="none" stroke="#1d4ed8" stroke-width="1.8" opacity="0.65"/>
+  <path d="M 18 -14 Q 21 0 18 14" fill="none" stroke="#1d4ed8" stroke-width="1.8" opacity="0.65"/>
+  <ellipse cx="-2" cy="-8" rx="22" ry="4.5" fill="#dbeafe" opacity="0.55"/>
+  <ellipse cx="32" cy="1" rx="7.5" ry="6.5" fill="#93c5fd" stroke="#1e3a8a" stroke-width="2.2"/>
+  <circle cx="35.5" cy="1" r="2.6" fill="#1e3a8a"/>
+  <circle cx="23" cy="-5.5" r="2.4" fill="#0f172a"/>
+  <circle cx="23.8" cy="-6.3" r="0.8" fill="#ffffff"/>
+</g>
+<g transform="translate(294.6,137.1) scale(0.480)">
+  <ellipse cx="0" cy="24" rx="34" ry="5.5" fill="#bae6fd" opacity="0.55"/>
+  <g fill="#0284c7" stroke="#0c4a6e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M -22 10 L -26 21 L -20 22 L -16 12 Z"/>
+    <path d="M -8 12 L -10 23 L -4 23 L -2 13 Z"/>
+    <path d="M 8 12 L 6 23 L 12 23 L 14 12 Z"/>
+    <path d="M 22 10 L 23 20 L 29 19 L 27 9 Z"/>
+  </g>
+  <rect x="-34" y="-16" width="66" height="32" rx="16" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2.4"/>
+  <path d="M -14 -14 Q -10 0 -14 14" fill="none" stroke="#0369a1" stroke-width="1.8" opacity="0.65"/>
+  <path d="M 2 -15 Q 6 0 2 15" fill="none" stroke="#0369a1" stroke-width="1.8" opacity="0.65"/>
+  <path d="M 18 -14 Q 21 0 18 14" fill="none" stroke="#0369a1" stroke-width="1.8" opacity="0.65"/>
+  <ellipse cx="-2" cy="-8" rx="22" ry="4.5" fill="#e0f2fe" opacity="0.55"/>
+  <ellipse cx="32" cy="1" rx="7.5" ry="6.5" fill="#7dd3fc" stroke="#0c4a6e" stroke-width="2.2"/>
+  <circle cx="35.5" cy="1" r="2.6" fill="#0c4a6e"/>
+  <circle cx="23" cy="-5.5" r="2.4" fill="#0f172a"/>
+  <circle cx="23.8" cy="-6.3" r="0.8" fill="#ffffff"/>
+</g>
+<g transform="translate(276.6,149.1) scale(0.520)">
+  <ellipse cx="0" cy="24" rx="34" ry="5.5" fill="#fed7aa" opacity="0.55"/>
+  <g fill="#f97316" stroke="#9a3412" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M -22 10 L -26 21 L -20 22 L -16 12 Z"/>
+    <path d="M -8 12 L -10 23 L -4 23 L -2 13 Z"/>
+    <path d="M 8 12 L 6 23 L 12 23 L 14 12 Z"/>
+    <path d="M 22 10 L 23 20 L 29 19 L 27 9 Z"/>
+  </g>
+  <rect x="-34" y="-16" width="66" height="32" rx="16" fill="#fb923c" stroke="#9a3412" stroke-width="2.4"/>
+  <path d="M -14 -14 Q -10 0 -14 14" fill="none" stroke="#c2410c" stroke-width="1.8" opacity="0.65"/>
+  <path d="M 2 -15 Q 6 0 2 15" fill="none" stroke="#c2410c" stroke-width="1.8" opacity="0.65"/>
+  <path d="M 18 -14 Q 21 0 18 14" fill="none" stroke="#c2410c" stroke-width="1.8" opacity="0.65"/>
+  <ellipse cx="-2" cy="-8" rx="22" ry="4.5" fill="#ffedd5" opacity="0.55"/>
+  <ellipse cx="32" cy="1" rx="7.5" ry="6.5" fill="#fdba74" stroke="#9a3412" stroke-width="2.2"/>
+  <circle cx="35.5" cy="1" r="2.6" fill="#9a3412"/>
+  <circle cx="23" cy="-5.5" r="2.4" fill="#0f172a"/>
+  <circle cx="23.8" cy="-6.3" r="0.8" fill="#ffffff"/>
+</g>
+<text x="141.6" y="579.3" font-size="12" font-weight="700" fill="#1d4ed8">Tardigrade-Pure (6.6 KB · 99.56%)</text>
+<text x="138.1" y="435.1" font-size="12" font-weight="700" fill="#c2410c" text-anchor="start">Tardigrade S1 (7.4 KB · 99.68%)</text>
+<text x="245.2" y="383.4" font-size="11.5" font-weight="700" fill="#c2410c" text-anchor="end">Cascade (23.3 KB · 99.69%)</text>
+<text x="266.6" y="344.0" font-size="12" font-weight="700" fill="#0369a1" text-anchor="end">3-Brain Jury All 10k</text>
+<text x="266.6" y="359.0" font-size="11.5" font-weight="600" fill="#0369a1" text-anchor="end">30.0 KB · 99.71% (29 err)</text>
+<text x="316.6" y="149.1" font-size="13.5" font-weight="800" fill="#0369a1">3-Brain Unanimous (99.42% cov)</text>
+<text x="316.6" y="166.1" font-size="12.5" font-weight="700" fill="#0284c7">99.87% (13 err) · 100× smaller than Zebra-v5</text>
+<rect x="888" y="110" width="504" height="520" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+<text x="912" y="144" font-size="17" font-weight="800" fill="#0f172a">Single-Core Apple M2 Timings (B=1)</text>
+<text x="912" y="164" font-size="12.5" fill="#475569">Measured latency per glyph &amp; cooperative resilience</text>
+<text x="912" y="192" font-size="12" font-weight="700" fill="#1e293b">Tardigrade-S1 (C99+NEON)</text>
+<text x="1368" y="192" font-size="11.5" font-weight="600" fill="#475569" text-anchor="end">160 µs (134 µs rested) · 7.4 KB</text>
+<rect x="912" y="198" width="456" height="12" rx="6" fill="#e2e8f0"/>
+<rect x="912" y="198" width="20.9" height="12" rx="6" fill="#ea580c"/>
+<text x="912" y="233" font-size="12" font-weight="700" fill="#1e293b">Cascade (S1 + 2.4% S2-k3)</text>
+<text x="1368" y="233" font-size="11.5" font-weight="600" fill="#475569" text-anchor="end">~212 µs effective · 23.3 KB</text>
+<rect x="912" y="239" width="456" height="12" rx="6" fill="#e2e8f0"/>
+<rect x="912" y="239" width="27.6" height="12" rx="6" fill="#f97316"/>
+<text x="912" y="274" font-size="12" font-weight="700" fill="#1e293b">Efficient-CapsNet (ref)</text>
+<text x="1368" y="274" font-size="11.5" font-weight="600" fill="#475569" text-anchor="end">914 µs · 647 KB</text>
+<rect x="912" y="280" width="456" height="12" rx="6" fill="#e2e8f0"/>
+<rect x="912" y="280" width="119.1" height="12" rx="6" fill="#94a3b8"/>
+<text x="912" y="315" font-size="12" font-weight="700" fill="#1e293b">Tardigrade-Pure (PyTorch 1c)</text>
+<text x="1368" y="315" font-size="11.5" font-weight="600" fill="#475569" text-anchor="end">1,010 µs · 6.6 KB</text>
+<rect x="912" y="321" width="456" height="12" rx="6" fill="#e2e8f0"/>
+<rect x="912" y="321" width="131.6" height="12" rx="6" fill="#2563eb"/>
+<text x="912" y="356" font-size="12" font-weight="700" fill="#1e293b">An et al. M5 (ref)</text>
+<text x="1368" y="356" font-size="11.5" font-weight="600" fill="#475569" text-anchor="end">1,123 µs · 2.24 MB</text>
+<rect x="912" y="362" width="456" height="12" rx="6" fill="#e2e8f0"/>
+<rect x="912" y="362" width="146.3" height="12" rx="6" fill="#94a3b8"/>
+<text x="912" y="397" font-size="12" font-weight="700" fill="#1e293b">S2-k3 (C99+PyTorch 1c)</text>
+<text x="1368" y="397" font-size="11.5" font-weight="600" fill="#475569" text-anchor="end">2,155 µs · 16.0 KB</text>
+<rect x="912" y="403" width="456" height="12" rx="6" fill="#e2e8f0"/>
+<rect x="912" y="403" width="280.8" height="12" rx="6" fill="#0284c7"/>
+<text x="912" y="438" font-size="12" font-weight="700" fill="#1e293b">Byerly HVC (ref)</text>
+<text x="1368" y="438" font-size="11.5" font-weight="600" fill="#475569" text-anchor="end">2,662 µs · 3.35 MB</text>
+<rect x="912" y="444" width="456" height="12" rx="6" fill="#e2e8f0"/>
+<rect x="912" y="444" width="346.8" height="12" rx="6" fill="#94a3b8"/>
+<text x="912" y="479" font-size="12" font-weight="700" fill="#1e293b">3-Brain Jury (all 3 seq.)</text>
+<text x="1368" y="479" font-size="11.5" font-weight="600" fill="#475569" text-anchor="end">3,325 µs (PyTorch+C99) · 30.0 KB</text>
+<rect x="912" y="485" width="456" height="12" rx="6" fill="#e2e8f0"/>
+<rect x="912" y="485" width="433.2" height="12" rx="6" fill="#0369a1"/>
+<rect x="908" y="526" width="464" height="86" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.3"/>
+<text x="922" y="550" font-size="13" font-weight="800" fill="#1e3a8a">Cooperative &amp; Adversarial Highlights (30.0 KB Jury)</text>
+<text x="922" y="571" font-size="12" fill="#1e40af">• Unanimous (99.42%): 99.87% acc (13 errors / 9,942 digits)</text>
+<text x="922" y="589" font-size="12" fill="#1e40af">• Hacked Brain (S1 poisoned to 0.03%): Jury holds 99.67%</text>
+<text x="922" y="607" font-size="12" fill="#1e40af">• 10% Static Snow: 91.22% jury (98.10% unan.) vs 85.1%–89.7%</text>
+<text x="88" y="718" font-size="11.5" fill="#64748b">Decimal units (1 KB = 1,000 B). All 3 Tardigrade models (29,980 B) fit inside a 32 KiB L1d cache. *Published single-model accuracy; timings measured locally on Apple M2.</text>
+</svg>
