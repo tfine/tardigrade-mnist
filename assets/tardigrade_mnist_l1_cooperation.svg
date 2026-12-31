@@ -58,7 +58,7 @@
 <polyline points="352.4,397.4 443.2,219.5" fill="none" stroke="#059669" stroke-width="2.6"/>
 <circle cx="352.4" cy="397.4" r="7" fill="#059669" stroke="#fff" stroke-width="1.6"/>
 <circle cx="443.2" cy="219.5" r="7" fill="#059669" stroke="#fff" stroke-width="1.6"/>
-<text x="362.4" y="415.4" font-size="12" font-weight="700" fill="#047857">Zebra-v3 (330 µs · 58 KB · 99.69%)</text>
+<text x="360.4" y="429.4" font-size="12" font-weight="700" fill="#047857">Zebra-v3 (330 µs · 58 KB · 99.69%)</text>
 <text x="455.2" y="223.5" font-size="12" font-weight="700" fill="#047857">Zebra-v5 (526 µs · 3.05 MB · 99.82%)</text>
 <polygon points="570.3,567.3 578.3,575.3 570.3,583.3 562.3,575.3" fill="#2563eb" stroke="#fff" stroke-width="1.6"/>
 <text x="558.3" y="579.3" font-size="11.5" font-weight="700" fill="#1d4ed8" text-anchor="end">Tardigrade-Pure (6.6 KB · 1.01 ms PyTorch · 99.56%)</text>

@@ -97,7 +97,7 @@ def make_coop_svg() -> Path:
     lines.append(f'<circle cx="{sx(330.1):.1f}" cy="{sy(99.69):.1f}" r="7" fill="#059669" stroke="#fff" stroke-width="1.6"/>')
     lines.append(f'<circle cx="{sx(526.0):.1f}" cy="{sy(99.82):.1f}" r="7" fill="#059669" stroke="#fff" stroke-width="1.6"/>')
     lines += [
-        f'<text x="{sx(330.1)+10:.1f}" y="{sy(99.69)+18:.1f}" font-size="12" font-weight="700" fill="#047857">Zebra-v3 (330 µs · 58 KB · 99.69%)</text>',
+        f'<text x="{sx(330.1)+8:.1f}" y="{sy(99.69)+32:.1f}" font-size="12" font-weight="700" fill="#047857">Zebra-v3 (330 µs · 58 KB · 99.69%)</text>',
         f'<text x="{sx(526.0)+12:.1f}" y="{sy(99.82)+4:.1f}" font-size="12" font-weight="700" fill="#047857">Zebra-v5 (526 µs · 3.05 MB · 99.82%)</text>',
     ]
 
