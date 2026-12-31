@@ -129,38 +129,42 @@
 <rect x="888" y="110" width="504" height="520" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
 <text x="912" y="144" font-size="17" font-weight="800" fill="#0f172a">Single-Core Apple M2 Timings (B=1)</text>
 <text x="912" y="164" font-size="12.5" fill="#475569">Measured latency per glyph &amp; cooperative resilience</text>
-<text x="912" y="192" font-size="12" font-weight="700" fill="#1e293b">Tardigrade-S1 (C99+NEON)</text>
-<text x="1368" y="192" font-size="11.5" font-weight="600" fill="#475569" text-anchor="end">160 µs (134 µs rested) · 7.4 KB</text>
-<rect x="912" y="198" width="456" height="12" rx="6" fill="#e2e8f0"/>
-<rect x="912" y="198" width="20.9" height="12" rx="6" fill="#ea580c"/>
-<text x="912" y="233" font-size="12" font-weight="700" fill="#1e293b">Cascade (S1 + 2.4% S2-k3)</text>
-<text x="1368" y="233" font-size="11.5" font-weight="600" fill="#475569" text-anchor="end">~212 µs effective · 23.3 KB</text>
-<rect x="912" y="239" width="456" height="12" rx="6" fill="#e2e8f0"/>
-<rect x="912" y="239" width="27.6" height="12" rx="6" fill="#f97316"/>
-<text x="912" y="274" font-size="12" font-weight="700" fill="#1e293b">Efficient-CapsNet (ref)</text>
-<text x="1368" y="274" font-size="11.5" font-weight="600" fill="#475569" text-anchor="end">914 µs · 647 KB</text>
-<rect x="912" y="280" width="456" height="12" rx="6" fill="#e2e8f0"/>
-<rect x="912" y="280" width="119.1" height="12" rx="6" fill="#94a3b8"/>
-<text x="912" y="315" font-size="12" font-weight="700" fill="#1e293b">Tardigrade-Pure (PyTorch 1c)</text>
-<text x="1368" y="315" font-size="11.5" font-weight="600" fill="#475569" text-anchor="end">1,010 µs · 6.6 KB</text>
-<rect x="912" y="321" width="456" height="12" rx="6" fill="#e2e8f0"/>
-<rect x="912" y="321" width="131.6" height="12" rx="6" fill="#2563eb"/>
-<text x="912" y="356" font-size="12" font-weight="700" fill="#1e293b">An et al. M5 (ref)</text>
-<text x="1368" y="356" font-size="11.5" font-weight="600" fill="#475569" text-anchor="end">1,123 µs · 2.24 MB</text>
-<rect x="912" y="362" width="456" height="12" rx="6" fill="#e2e8f0"/>
-<rect x="912" y="362" width="146.3" height="12" rx="6" fill="#94a3b8"/>
-<text x="912" y="397" font-size="12" font-weight="700" fill="#1e293b">S2-k3 (C99+PyTorch 1c)</text>
-<text x="1368" y="397" font-size="11.5" font-weight="600" fill="#475569" text-anchor="end">2,155 µs · 16.0 KB</text>
-<rect x="912" y="403" width="456" height="12" rx="6" fill="#e2e8f0"/>
-<rect x="912" y="403" width="280.8" height="12" rx="6" fill="#0284c7"/>
-<text x="912" y="438" font-size="12" font-weight="700" fill="#1e293b">Byerly HVC (ref)</text>
-<text x="1368" y="438" font-size="11.5" font-weight="600" fill="#475569" text-anchor="end">2,662 µs · 3.35 MB</text>
-<rect x="912" y="444" width="456" height="12" rx="6" fill="#e2e8f0"/>
-<rect x="912" y="444" width="346.8" height="12" rx="6" fill="#94a3b8"/>
-<text x="912" y="479" font-size="12" font-weight="700" fill="#1e293b">3-Brain Jury (all 3 seq.)</text>
-<text x="1368" y="479" font-size="11.5" font-weight="600" fill="#475569" text-anchor="end">3,325 µs (PyTorch+C99) · 30.0 KB</text>
-<rect x="912" y="485" width="456" height="12" rx="6" fill="#e2e8f0"/>
-<rect x="912" y="485" width="433.2" height="12" rx="6" fill="#0369a1"/>
+<text x="912" y="188.0" font-size="11.8" font-weight="700" fill="#1e293b">Tardigrade-S1 (C99+NEON)</text>
+<text x="1368" y="188.0" font-size="11.3" font-weight="600" fill="#475569" text-anchor="end">160 µs (134 µs rested) · 7.4 KB</text>
+<rect x="912" y="193.0" width="456" height="11" rx="5.5" fill="#e2e8f0"/>
+<rect x="912" y="193.0" width="20.9" height="11" rx="5.5" fill="#ea580c"/>
+<text x="912" y="224.5" font-size="11.8" font-weight="700" fill="#1e293b">Cascade (S1 + 2.4% S2-k3)</text>
+<text x="1368" y="224.5" font-size="11.3" font-weight="600" fill="#475569" text-anchor="end">~212 µs effective · 23.3 KB</text>
+<rect x="912" y="229.5" width="456" height="11" rx="5.5" fill="#e2e8f0"/>
+<rect x="912" y="229.5" width="27.6" height="11" rx="5.5" fill="#f97316"/>
+<text x="912" y="261.0" font-size="11.8" font-weight="700" fill="#1e293b">3× S1-class (all C99+NEON, 1c)</text>
+<text x="1368" y="261.0" font-size="11.3" font-weight="600" fill="#475569" text-anchor="end">~402–480 µs (3c: ~134–160 µs)</text>
+<rect x="912" y="266.0" width="456" height="11" rx="5.5" fill="#e2e8f0"/>
+<rect x="912" y="266.0" width="57.3" height="11" rx="5.5" fill="#059669"/>
+<text x="912" y="297.5" font-size="11.8" font-weight="700" fill="#1e293b">Efficient-CapsNet (ref)</text>
+<text x="1368" y="297.5" font-size="11.3" font-weight="600" fill="#475569" text-anchor="end">914 µs · 647 KB</text>
+<rect x="912" y="302.5" width="456" height="11" rx="5.5" fill="#e2e8f0"/>
+<rect x="912" y="302.5" width="119.1" height="11" rx="5.5" fill="#94a3b8"/>
+<text x="912" y="334.0" font-size="11.8" font-weight="700" fill="#1e293b">Tardigrade-Pure (PyTorch 1c)</text>
+<text x="1368" y="334.0" font-size="11.3" font-weight="600" fill="#475569" text-anchor="end">1,010 µs · 6.6 KB</text>
+<rect x="912" y="339.0" width="456" height="11" rx="5.5" fill="#e2e8f0"/>
+<rect x="912" y="339.0" width="131.6" height="11" rx="5.5" fill="#2563eb"/>
+<text x="912" y="370.5" font-size="11.8" font-weight="700" fill="#1e293b">An et al. M5 (ref)</text>
+<text x="1368" y="370.5" font-size="11.3" font-weight="600" fill="#475569" text-anchor="end">1,123 µs · 2.24 MB</text>
+<rect x="912" y="375.5" width="456" height="11" rx="5.5" fill="#e2e8f0"/>
+<rect x="912" y="375.5" width="146.3" height="11" rx="5.5" fill="#94a3b8"/>
+<text x="912" y="407.0" font-size="11.8" font-weight="700" fill="#1e293b">S2-k3 (C99+PyTorch 1c)</text>
+<text x="1368" y="407.0" font-size="11.3" font-weight="600" fill="#475569" text-anchor="end">2,155 µs · 16.0 KB</text>
+<rect x="912" y="412.0" width="456" height="11" rx="5.5" fill="#e2e8f0"/>
+<rect x="912" y="412.0" width="280.8" height="11" rx="5.5" fill="#0284c7"/>
+<text x="912" y="443.5" font-size="11.8" font-weight="700" fill="#1e293b">Byerly HVC (ref)</text>
+<text x="1368" y="443.5" font-size="11.3" font-weight="600" fill="#475569" text-anchor="end">2,662 µs · 3.35 MB</text>
+<rect x="912" y="448.5" width="456" height="11" rx="5.5" fill="#e2e8f0"/>
+<rect x="912" y="448.5" width="346.8" height="11" rx="5.5" fill="#94a3b8"/>
+<text x="912" y="480.0" font-size="11.8" font-weight="700" fill="#1e293b">3-Brain (unported PyTorch+C99)</text>
+<text x="1368" y="480.0" font-size="11.3" font-weight="600" fill="#475569" text-anchor="end">3,325 µs (Pure/S2 in PyTorch)</text>
+<rect x="912" y="485.0" width="456" height="11" rx="5.5" fill="#e2e8f0"/>
+<rect x="912" y="485.0" width="433.2" height="11" rx="5.5" fill="#64748b"/>
 <rect x="908" y="526" width="464" height="86" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.3"/>
 <text x="922" y="550" font-size="13" font-weight="800" fill="#1e3a8a">Cooperative &amp; Adversarial Highlights (30.0 KB Jury)</text>
 <text x="922" y="571" font-size="12" fill="#1e40af">• Unanimous (99.42%): 99.87% acc (13 errors / 9,942 digits)</text>

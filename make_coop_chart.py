@@ -159,24 +159,25 @@ def make_coop_svg() -> Path:
     bars = [
         ("Tardigrade-S1 (C99+NEON)", 160.2, "160 µs (134 µs rested) · 7.4 KB", "#ea580c"),
         ("Cascade (S1 + 2.4% S2-k3)", 211.9, "~212 µs effective · 23.3 KB", "#f97316"),
+        ("3× S1-class (all C99+NEON, 1c)", 440.0, "~402–480 µs (3c: ~134–160 µs)", "#059669"),
         ("Efficient-CapsNet (ref)", 914.4, "914 µs · 647 KB", "#94a3b8"),
         ("Tardigrade-Pure (PyTorch 1c)", 1010.0, "1,010 µs · 6.6 KB", "#2563eb"),
         ("An et al. M5 (ref)", 1122.7, "1,123 µs · 2.24 MB", "#94a3b8"),
         ("S2-k3 (C99+PyTorch 1c)", 2155.0, "2,155 µs · 16.0 KB", "#0284c7"),
         ("Byerly HVC (ref)", 2661.7, "2,662 µs · 3.35 MB", "#94a3b8"),
-        ("3-Brain Jury (all 3 seq.)", 3325.2, "3,325 µs (PyTorch+C99) · 30.0 KB", "#0369a1"),
+        ("3-Brain (unported PyTorch+C99)", 3325.2, "3,325 µs (Pure/S2 in PyTorch)", "#64748b"),
     ]
     max_us = 3500.0
     bw_max = R_W - 48
-    by0 = R_Y + 82
+    by0 = R_Y + 78
     for idx, (label, us, val_txt, col) in enumerate(bars):
-        y0 = by0 + idx * 41
+        y0 = by0 + idx * 36.5
         w = max(8.0, bw_max * (us / max_us))
         lines += [
-            f'<text x="{R_X + 24}" y="{y0}" font-size="12" font-weight="700" fill="#1e293b">{label}</text>',
-            f'<text x="{R_X + R_W - 24}" y="{y0}" font-size="11.5" font-weight="600" fill="#475569" text-anchor="end">{val_txt}</text>',
-            f'<rect x="{R_X + 24}" y="{y0 + 6}" width="{bw_max}" height="12" rx="6" fill="#e2e8f0"/>',
-            f'<rect x="{R_X + 24}" y="{y0 + 6}" width="{w:.1f}" height="12" rx="6" fill="{col}"/>',
+            f'<text x="{R_X + 24}" y="{y0:.1f}" font-size="11.8" font-weight="700" fill="#1e293b">{label}</text>',
+            f'<text x="{R_X + R_W - 24}" y="{y0:.1f}" font-size="11.3" font-weight="600" fill="#475569" text-anchor="end">{val_txt}</text>',
+            f'<rect x="{R_X + 24}" y="{y0 + 5:.1f}" width="{bw_max}" height="11" rx="5.5" fill="#e2e8f0"/>',
+            f'<rect x="{R_X + 24}" y="{y0 + 5:.1f}" width="{w:.1f}" height="11" rx="5.5" fill="{col}"/>',
         ]
 
     # Bottom highlight box in Right Panel
