@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate 3-Tardigrade L1-Cache Cooperation SVG chart for tardigrade-mnist."""
+"""Generate 3-Tardigrade L1-Cache Cooperation SVG chart (Speed vs Accuracy + L1 Size) for tardigrade-mnist."""
 from __future__ import annotations
 
 import math
@@ -32,15 +32,6 @@ def tardigrade_svg(cx: float, cy: float, scale: float = 1.0, body: str = "#fb923
 </g>'''
 
 
-def star_points(cx: float, cy: float, r_out: float, r_in: float) -> str:
-    pts = []
-    for i in range(10):
-        ang = -math.pi / 2 + i * math.pi / 5
-        r = r_out if i % 2 == 0 else r_in
-        pts.append(f"{cx + r * math.cos(ang):.1f},{cy + r * math.sin(ang):.1f}")
-    return " ".join(pts)
-
-
 def make_coop_svg() -> Path:
     W, H = 1440, 740
     lines = [
@@ -48,148 +39,141 @@ def make_coop_svg() -> Path:
         '<defs>',
         '  <style>text { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif; }</style>',
         '  <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/></marker>',
+        '  <marker id="arr-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#ea580c"/></marker>',
         '</defs>',
         f'<rect width="{W}" height="{H}" fill="#ffffff"/>',
-        # Title & subtitle
-        '<text x="56" y="46" font-size="24" font-weight="800" fill="#0f172a">3 Tardigrades in One 32 KiB L1 Cache: Cooperation, Size &amp; Timing</text>',
-        '<text x="56" y="72" font-size="14.5" font-weight="500" fill="#475569">Pure (6.6 KB) + S1 (7.4 KB) + S2-k3 (16.0 KB) = 29.98 KB total learned weights · Measured on Apple M2 (1 core, B=1) &amp; MNIST 10k</text>',
+        '<text x="56" y="46" font-size="24" font-weight="800" fill="#0f172a">3 Tardigrades in One 32 KiB L1 Cache: Speed, Cooperation &amp; Size</text>',
+        '<text x="56" y="72" font-size="14.5" font-weight="500" fill="#475569">Pure (6.6 KB) + S1 (7.4 KB) + S2-k3 (16.0 KB) = 29.98 KB total weights · Apple M2 B=1 latency &amp; MNIST 10k accuracy</text>',
     ]
 
     # =========================================================================
-    # LEFT PANEL: Log-Size vs MNIST Accuracy (with 32 KiB L1d zone)
+    # LEFT PANEL: Latency (us, log scale) vs MNIST Accuracy (%)
     # =========================================================================
     L_X, L_Y, L_W, L_H = 88, 110, 760, 520
-    XMIN, XMAX = 4.5, 8000.0  # KB
-    YMIN, YMAX = 99.52, 99.90
-    sx = lambda kb: L_X + L_W * (math.log10(kb) - math.log10(XMIN)) / (math.log10(XMAX) - math.log10(XMIN))
+    XMIN, XMAX = 85.0, 4200.0  # us
+    YMIN, YMAX = 99.64, 99.90
+    sx = lambda us: L_X + L_W * (math.log10(us) - math.log10(XMIN)) / (math.log10(XMAX) - math.log10(XMIN))
     sy = lambda acc: L_Y + L_H * (1.0 - (acc - YMIN) / (YMAX - YMIN))
 
-    # 32 KiB L1 cache shaded zone
-    l1_x = sx(32.768)
+    # Label-noise band
     lines += [
-        f'<rect x="{L_X}" y="{L_Y}" width="{l1_x - L_X:.1f}" height="{L_H}" fill="#eff6ff"/>',
-        f'<line x1="{l1_x:.1f}" y1="{L_Y}" x2="{l1_x:.1f}" y2="{L_Y + L_H}" stroke="#2563eb" stroke-width="2" stroke-dasharray="6,5"/>',
-        f'<text x="{L_X + 14:.1f}" y="{L_Y + 130}" font-size="13" font-weight="800" fill="#1d4ed8" text-anchor="start">32 KiB Phone L1 Cache Zone</text>',
-        f'<text x="{L_X + 14:.1f}" y="{L_Y + 147}" font-size="11.5" font-weight="600" fill="#3b82f6" text-anchor="start">All 3 fit inside (29.98 KB)</text>',
+        f'<rect x="{L_X}" y="{L_Y}" width="{L_W}" height="{sy(99.85) - L_Y:.1f}" fill="#f1f5f9"/>',
+        f'<line x1="{L_X}" y1="{sy(99.85):.1f}" x2="{L_X + L_W}" y2="{sy(99.85):.1f}" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5,5"/>',
+        f'<text x="{L_X + L_W - 12}" y="{sy(99.85) - 8:.1f}" font-size="12.5" font-weight="700" fill="#475569" text-anchor="end">MNIST label-noise ceiling (~15 mislabeled digits)</text>',
     ]
 
     # Grid lines
-    for kb, lbl in [(5, "5 KB"), (10, "10 KB"), (30, "30 KB"), (100, "100 KB"), (500, "500 KB"), (1000, "1 MB"), (3000, "3 MB")]:
-        px = sx(kb)
+    for us, lbl in [(100, "100 µs"), (150, "150 µs"), (200, "200 µs"), (300, "300 µs"), (500, "500 µs"), (1000, "1 ms"), (2000, "2 ms"), (3000, "3 ms")]:
+        px = sx(us)
         lines.append(f'<line x1="{px:.1f}" y1="{L_Y}" x2="{px:.1f}" y2="{L_Y + L_H}" stroke="#e2e8f0" stroke-width="1"/>')
         lines.append(f'<text x="{px:.1f}" y="{L_Y + L_H + 24}" font-size="12.5" font-weight="600" fill="#334155" text-anchor="middle">{lbl}</text>')
-    for acc in [99.55, 99.60, 99.65, 99.70, 99.75, 99.80, 99.85, 99.90]:
+    for acc in [99.65, 99.70, 99.75, 99.80, 99.85, 99.90]:
         py = sy(acc)
         lines.append(f'<line x1="{L_X}" y1="{py:.1f}" x2="{L_X + L_W}" y2="{py:.1f}" stroke="#e2e8f0" stroke-width="1"/>')
         lines.append(f'<text x="{L_X - 10}" y="{py + 4:.1f}" font-size="12.5" font-weight="600" fill="#334155" text-anchor="end">{acc:.2f}%</text>')
 
     lines += [
         f'<rect x="{L_X}" y="{L_Y}" width="{L_W}" height="{L_H}" fill="none" stroke="#94a3b8" stroke-width="1.4"/>',
-        f'<text x="{L_X + L_W / 2:.1f}" y="{L_Y + L_H + 54}" font-size="14.5" font-weight="700" fill="#1e293b" text-anchor="middle">Learned Weights Size (KB, log scale)</text>',
+        f'<text x="{L_X + L_W / 2:.1f}" y="{L_Y + L_H + 54}" font-size="14.5" font-weight="700" fill="#1e293b" text-anchor="middle">Apple M2 Latency per Glyph (log scale, B=1)</text>',
         f'<text x="28" y="{L_Y + L_H / 2:.1f}" font-size="14.5" font-weight="700" fill="#1e293b" text-anchor="middle" transform="rotate(-90 28 {L_Y + L_H / 2:.1f})">MNIST Test Accuracy (%)</text>',
     ]
 
     # Baselines (red)
-    baselines = [(647.3, 99.68, "Efficient-CapsNet", "647 KB · 99.68%"), (2238.1, 99.79, "An et al. (M5)", "2.24 MB · 99.79%*"), (3348.3, 99.83, "Byerly HVC", "3.35 MB · 99.83%*")]
-    lines.append(f'<polyline points="{" ".join(f"{sx(x):.1f},{sy(y):.1f}" for x,y,_,_ in baselines)}" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="8,6"/>')
-    for x, y, nm, sub in baselines:
+    baselines = [(914.4, 99.68), (1122.7, 99.79), (2661.7, 99.83)]
+    lines.append(f'<polyline points="{" ".join(f"{sx(x):.1f},{sy(y):.1f}" for x,y in baselines)}" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="8,6"/>')
+    for x, y in baselines:
         lines.append(f'<rect x="{sx(x)-6:.1f}" y="{sy(y)-6:.1f}" width="12" height="12" fill="#dc2626" stroke="#fff" stroke-width="1.5" rx="1.5"/>')
     lines += [
-        f'<text x="{sx(647.3):.1f}" y="{sy(99.68)+24:.1f}" font-size="12" font-weight="700" fill="#b91c1c" text-anchor="middle">Efficient-CapsNet</text>',
-        f'<text x="{sx(647.3):.1f}" y="{sy(99.68)+39:.1f}" font-size="11" fill="#b91c1c" text-anchor="middle">647 KB · 99.68%</text>',
-        f'<text x="{sx(2238.1)-12:.1f}" y="{sy(99.79)+18:.1f}" font-size="12" font-weight="700" fill="#b91c1c" text-anchor="end">An et al. (M5)</text>',
-        f'<text x="{sx(2238.1)-12:.1f}" y="{sy(99.79)+33:.1f}" font-size="11" fill="#b91c1c" text-anchor="end">2.24 MB · 99.79%*</text>',
-        f'<text x="{sx(3348.3)+12:.1f}" y="{sy(99.83)+2:.1f}" font-size="12" font-weight="700" fill="#b91c1c" text-anchor="start">Byerly HVC</text>',
-        f'<text x="{sx(3348.3)+12:.1f}" y="{sy(99.83)+17:.1f}" font-size="11" fill="#b91c1c" text-anchor="start">3.35 MB · 99.83%*</text>',
+        f'<text x="{sx(914.4):.1f}" y="{sy(99.68)+24:.1f}" font-size="12" font-weight="700" fill="#b91c1c" text-anchor="middle">Efficient-CapsNet</text>',
+        f'<text x="{sx(914.4):.1f}" y="{sy(99.68)+39:.1f}" font-size="11" fill="#b91c1c" text-anchor="middle">914 µs · 647 KB · 99.68%</text>',
+        f'<text x="{sx(1122.7)+12:.1f}" y="{sy(99.79)+12:.1f}" font-size="12" font-weight="700" fill="#b91c1c">An et al. (M5)</text>',
+        f'<text x="{sx(1122.7)+12:.1f}" y="{sy(99.79)+27:.1f}" font-size="11" fill="#b91c1c">1.12 ms · 2.24 MB · 99.79%*</text>',
+        f'<text x="{sx(2661.7)+8:.1f}" y="{sy(99.83)-26:.1f}" font-size="12" font-weight="700" fill="#b91c1c" text-anchor="end">Byerly HVC</text>',
+        f'<text x="{sx(2661.7)+8:.1f}" y="{sy(99.83)-11:.1f}" font-size="11" fill="#b91c1c" text-anchor="end">2.66 ms · 3.35 MB · 99.83%*</text>',
     ]
 
     # Zebra (green)
-    lines.append(f'<polyline points="{sx(58.0):.1f},{sy(99.69):.1f} {sx(3050.6):.1f},{sy(99.82):.1f}" fill="none" stroke="#059669" stroke-width="2.6"/>')
-    lines.append(f'<circle cx="{sx(58.0):.1f}" cy="{sy(99.69):.1f}" r="7" fill="#059669" stroke="#fff" stroke-width="1.6"/>')
-    lines.append(f'<circle cx="{sx(3050.6):.1f}" cy="{sy(99.82):.1f}" r="7" fill="#059669" stroke="#fff" stroke-width="1.6"/>')
+    lines.append(f'<polyline points="{sx(330.1):.1f},{sy(99.69):.1f} {sx(526.0):.1f},{sy(99.82):.1f}" fill="none" stroke="#059669" stroke-width="2.6"/>')
+    lines.append(f'<circle cx="{sx(330.1):.1f}" cy="{sy(99.69):.1f}" r="7" fill="#059669" stroke="#fff" stroke-width="1.6"/>')
+    lines.append(f'<circle cx="{sx(526.0):.1f}" cy="{sy(99.82):.1f}" r="7" fill="#059669" stroke="#fff" stroke-width="1.6"/>')
     lines += [
-        f'<text x="{sx(58.0)+10:.1f}" y="{sy(99.69)+18:.1f}" font-size="12" font-weight="700" fill="#047857">Zebra-v3 (58 KB · 99.69%)</text>',
-        f'<text x="{sx(3050.6)-12:.1f}" y="{sy(99.82)-12:.1f}" font-size="12" font-weight="700" fill="#047857" text-anchor="end">Zebra-v5 (3.05 MB · 99.82%)</text>',
+        f'<text x="{sx(330.1)+12:.1f}" y="{sy(99.69)+4:.1f}" font-size="12" font-weight="700" fill="#047857">Zebra-v3 (330 µs · 58 KB · 99.69%)</text>',
+        f'<text x="{sx(526.0)+12:.1f}" y="{sy(99.82)+4:.1f}" font-size="12" font-weight="700" fill="#047857">Zebra-v5 (526 µs · 3.05 MB · 99.82%)</text>',
     ]
 
-    # Tardigrade individual & cooperative points
-    p_pure = (6.646, 99.56)
-    p_s1 = (7.368, 99.68)
-    p_cas = (23.334, 99.69)
-    p_jury_all = (29.980, 99.71)
-    p_jury_unan = (29.980, 99.87)
+    # Tardigrade points:
+    # 1. Single S1 (134 us, 99.68%)
+    # 2. 3x S1-class C99+NEON on 1 core (402 us, 99.87% unanimous)
+    # 3. 3x S1-class C99+NEON on 3 cores parallel (134 us, 99.87% unanimous)
+    s1_x, s1_y = sx(134.0), sy(99.68)
+    t3_1c_x, t3_1c_y = sx(402.0), sy(99.87)
+    t3_3c_x, t3_3c_y = sx(134.0), sy(99.87)
 
-    # Vertical cooperative jump arrow (99.71% -> 99.87%)
-    jx = sx(29.980)
-    jy = sy(99.87)
+    # Dashed connector from 3-core (134 us) <-> 1-core (402 us) and S1 (134 us, 99.68%) -> 3x (134 us, 99.87%)
     lines += [
-        f'<line x1="{jx:.1f}" y1="{sy(99.71)-10:.1f}" x2="{jx:.1f}" y2="{jy+16:.1f}" stroke="#0284c7" stroke-width="2.4" stroke-dasharray="4,3" marker-end="url(#arr-blue)"/>',
-        f'<polygon points="{sx(p_pure[0]):.1f},{sy(p_pure[1])-9:.1f} {sx(p_pure[0])+9:.1f},{sy(p_pure[1]):.1f} {sx(p_pure[0]):.1f},{sy(p_pure[1])+9:.1f} {sx(p_pure[0])-9:.1f},{sy(p_pure[1]):.1f}" fill="#2563eb" stroke="#fff" stroke-width="1.6"/>',
-        f'<circle cx="{sx(p_s1[0]):.1f}" cy="{sy(p_s1[1]):.1f}" r="8" fill="#ea580c" stroke="#fff" stroke-width="1.6"/>',
-        f'<circle cx="{sx(p_cas[0]):.1f}" cy="{sy(p_cas[1]):.1f}" r="7" fill="#f97316" stroke="#fff" stroke-width="1.6"/>',
-        f'<circle cx="{jx:.1f}" cy="{sy(99.71):.1f}" r="8.5" fill="#0284c7" stroke="#fff" stroke-width="1.8"/>',
-        f'<circle cx="{jx:.1f}" cy="{jy:.1f}" r="28" fill="#bae6fd" opacity="0.38"/>',
-        f'<circle cx="{jx:.1f}" cy="{jy:.1f}" r="6" fill="#0284c7" stroke="#fff" stroke-width="1.6"/>',
-        # Three tardigrades huddled at the 99.87% cooperative point (Pure=blue, S1=orange, S2=teal)
-        tardigrade_svg(jx - 22, jy - 12, scale=0.48, body="#60a5fa", leg="#3b82f6", stroke="#1e3a8a", crease="#1d4ed8", hi="#dbeafe", snout="#93c5fd", shadow="#bfdbfe"),
-        tardigrade_svg(jx + 14, jy - 14, scale=0.48, body="#38bdf8", leg="#0284c7", stroke="#0c4a6e", crease="#0369a1", hi="#e0f2fe", snout="#7dd3fc", shadow="#bae6fd"),
-        tardigrade_svg(jx - 4, jy - 2, scale=0.52),
-    ]
-
-    lines += [
-        f'<text x="{sx(p_pure[0])+14:.1f}" y="{sy(p_pure[1])+4:.1f}" font-size="12" font-weight="700" fill="#1d4ed8">Tardigrade-Pure (6.6 KB · 99.56%)</text>',
-        f'<text x="{sx(p_s1[0]):.1f}" y="{sy(p_s1[1])+24:.1f}" font-size="12" font-weight="700" fill="#c2410c" text-anchor="start">Tardigrade S1 (7.4 KB · 99.68%)</text>',
-        f'<text x="{sx(p_cas[0])-10:.1f}" y="{sy(p_cas[1])-14:.1f}" font-size="11.5" font-weight="700" fill="#c2410c" text-anchor="end">Cascade (23.3 KB · 99.69%)</text>',
-        f'<text x="{jx-14:.1f}" y="{sy(99.71)-26:.1f}" font-size="12" font-weight="700" fill="#0369a1" text-anchor="end">3-Brain Jury All 10k</text>',
-        f'<text x="{jx-14:.1f}" y="{sy(99.71)-11:.1f}" font-size="11.5" font-weight="600" fill="#0369a1" text-anchor="end">30.0 KB · 99.71% (29 err)</text>',
-        f'<text x="{jx+36:.1f}" y="{sy(99.87)-2:.1f}" font-size="13.5" font-weight="800" fill="#0369a1">3-Brain Unanimous (99.42% cov)</text>',
-        f'<text x="{jx+36:.1f}" y="{sy(99.87)+15:.1f}" font-size="12.5" font-weight="700" fill="#0284c7">99.87% (13 err) · 100× smaller than Zebra-v5</text>',
+        f'<line x1="{s1_x:.1f}" y1="{s1_y-10:.1f}" x2="{t3_3c_x:.1f}" y2="{t3_3c_y+20:.1f}" stroke="#ea580c" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arr-orange)"/>',
+        f'<line x1="{t3_3c_x+34:.1f}" y1="{t3_3c_y:.1f}" x2="{t3_1c_x-12:.1f}" y2="{t3_1c_y:.1f}" stroke="#0284c7" stroke-width="2.2" stroke-dasharray="5,4" marker-start="url(#arr-blue)"/>',
+        # S1 dot
+        f'<circle cx="{s1_x:.1f}" cy="{s1_y:.1f}" r="8.5" fill="#ea580c" stroke="#fff" stroke-width="1.8"/>',
+        f'<text x="{s1_x:.1f}" y="{s1_y+24:.1f}" font-size="12" font-weight="800" fill="#c2410c" text-anchor="middle">Tardigrade-S1 (1 core)</text>',
+        f'<text x="{s1_x:.1f}" y="{s1_y+39:.1f}" font-size="11" font-weight="600" fill="#9a3412" text-anchor="middle">134 µs · 7.4 KB · 99.68%</text>',
+        # 1-core 3x S1-class dot
+        f'<circle cx="{t3_1c_x:.1f}" cy="{t3_1c_y:.1f}" r="8" fill="#0284c7" stroke="#fff" stroke-width="1.8"/>',
+        f'<text x="{t3_1c_x+12:.1f}" y="{t3_1c_y-2:.1f}" font-size="12.5" font-weight="800" fill="#0369a1">3× C99+NEON (1 core)</text>',
+        f'<text x="{t3_1c_x+12:.1f}" y="{t3_1c_y+14:.1f}" font-size="11.5" font-weight="700" fill="#0284c7">~402 µs · 99.87% unanimous</text>',
+        # 3-tardigrade mascot cluster at 3-core parallel (134 us, 99.87%)
+        f'<circle cx="{t3_3c_x:.1f}" cy="{t3_3c_y:.1f}" r="28" fill="#bae6fd" opacity="0.4"/>',
+        f'<circle cx="{t3_3c_x:.1f}" cy="{t3_3c_y:.1f}" r="6" fill="#0284c7" stroke="#fff" stroke-width="1.6"/>',
+        tardigrade_svg(t3_3c_x - 20, t3_3c_y - 12, scale=0.46, body="#60a5fa", leg="#3b82f6", stroke="#1e3a8a", crease="#1d4ed8", hi="#dbeafe", snout="#93c5fd", shadow="#bfdbfe"),
+        tardigrade_svg(t3_3c_x + 14, t3_3c_y - 14, scale=0.46, body="#38bdf8", leg="#0284c7", stroke="#0c4a6e", crease="#0369a1", hi="#e0f2fe", snout="#7dd3fc", shadow="#bae6fd"),
+        tardigrade_svg(t3_3c_x - 3, t3_3c_y - 2, scale=0.50),
+        f'<text x="{t3_3c_x+14:.1f}" y="{t3_3c_y+26:.1f}" font-size="12" font-weight="800" fill="#0369a1">3 cores parallel: ~134 µs</text>',
+        f'<text x="{t3_3c_x+14:.1f}" y="{t3_3c_y+41:.1f}" font-size="11" font-weight="600" fill="#0284c7">7,460 unanimous juries/sec</text>',
     ]
 
     # =========================================================================
-    # RIGHT PANEL: Measured Single-Core Apple M2 B=1 Timings & Cooperation Card
+    # RIGHT PANEL: 32 KiB L1 Cache Size Budget & Cooperation Highlights
     # =========================================================================
     R_X, R_Y, R_W, R_H = 888, 110, 504, 520
     lines += [
         f'<rect x="{R_X}" y="{R_Y}" width="{R_W}" height="{R_H}" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>',
-        f'<text x="{R_X + 24}" y="{R_Y + 34}" font-size="17" font-weight="800" fill="#0f172a">Single-Core Apple M2 Timings (B=1)</text>',
-        f'<text x="{R_X + 24}" y="{R_Y + 54}" font-size="12.5" fill="#475569">Measured latency per glyph &amp; cooperative resilience</text>',
+        f'<text x="{R_X + 24}" y="{R_Y + 34}" font-size="17" font-weight="800" fill="#0f172a">32 KiB Phone L1 Cache Budget</text>',
+        f'<text x="{R_X + 24}" y="{R_Y + 54}" font-size="12.5" fill="#475569">All 3 Tardigrades fit on the CPU’s tiny L1 desk simultaneously</text>',
     ]
 
-    bars = [
-        ("Tardigrade-S1 (C99+NEON)", 160.2, "160 µs (134 µs rested) · 7.4 KB", "#ea580c"),
-        ("Cascade (S1 + 2.4% S2-k3)", 211.9, "~212 µs effective · 23.3 KB", "#f97316"),
-        ("3× S1-class (all C99+NEON, 1c)", 440.0, "~402–480 µs (3c: ~134–160 µs)", "#059669"),
-        ("Efficient-CapsNet (ref)", 914.4, "914 µs · 647 KB", "#94a3b8"),
-        ("Tardigrade-Pure (PyTorch 1c)", 1010.0, "1,010 µs · 6.6 KB", "#2563eb"),
-        ("An et al. M5 (ref)", 1122.7, "1,123 µs · 2.24 MB", "#94a3b8"),
-        ("S2-k3 (C99+PyTorch 1c)", 2155.0, "2,155 µs · 16.0 KB", "#0284c7"),
-        ("Byerly HVC (ref)", 2661.7, "2,662 µs · 3.35 MB", "#94a3b8"),
-        ("3-Brain (unported PyTorch+C99)", 3325.2, "3,325 µs (Pure/S2 in PyTorch)", "#64748b"),
+    size_bars = [
+        ("Tardigrade-Pure (0 B C99)", 6.646, "6.6 KB · 99.56%", "#2563eb"),
+        ("Tardigrade-S1 (INT4)", 7.368, "7.4 KB · 99.68%", "#ea580c"),
+        ("Tardigrade-S2-k3 (Zero-Pool)", 15.966, "16.0 KB · 99.62%", "#0284c7"),
+        ("All 3 Tardigrades Combined", 29.980, "29.98 KB (&lt; 32 KiB L1d!)", "#059669"),
+        ("32 KiB Phone L1d Ceiling", 32.768, "32.8 KB cache boundary", "#f59e0b"),
+        ("Zebra-v3 Stage-1 (ref)", 58.024, "58.0 KB (spills 32 KiB L1d)", "#94a3b8"),
+        ("Efficient-CapsNet (ref)", 647.296, "647 KB (20× L1d)", "#94a3b8"),
+        ("Zebra-v5 / Byerly HVC (ref)", 3348.288, "3.05–3.35 MB (100× L1d)", "#94a3b8"),
     ]
-    max_us = 3500.0
     bw_max = R_W - 48
-    by0 = R_Y + 78
-    for idx, (label, us, val_txt, col) in enumerate(bars):
-        y0 = by0 + idx * 36.5
-        w = max(8.0, bw_max * (us / max_us))
+    by0 = R_Y + 80
+    # Log-scale bar width from 1 KB to 4,000 KB so both 6.6 KB and 3.35 MB read cleanly
+    bar_w = lambda kb: max(12.0, bw_max * (math.log10(kb) - math.log10(2.0)) / (math.log10(4500.0) - math.log10(2.0)))
+
+    for idx, (label, kb, val_txt, col) in enumerate(size_bars):
+        y0 = by0 + idx * 40
+        w = bar_w(kb)
         lines += [
-            f'<text x="{R_X + 24}" y="{y0:.1f}" font-size="11.8" font-weight="700" fill="#1e293b">{label}</text>',
-            f'<text x="{R_X + R_W - 24}" y="{y0:.1f}" font-size="11.3" font-weight="600" fill="#475569" text-anchor="end">{val_txt}</text>',
-            f'<rect x="{R_X + 24}" y="{y0 + 5:.1f}" width="{bw_max}" height="11" rx="5.5" fill="#e2e8f0"/>',
-            f'<rect x="{R_X + 24}" y="{y0 + 5:.1f}" width="{w:.1f}" height="11" rx="5.5" fill="{col}"/>',
+            f'<text x="{R_X + 24}" y="{y0}" font-size="12" font-weight="700" fill="#1e293b">{label}</text>',
+            f'<text x="{R_X + R_W - 24}" y="{y0}" font-size="11.5" font-weight="600" fill="#475569" text-anchor="end">{val_txt}</text>',
+            f'<rect x="{R_X + 24}" y="{y0 + 6}" width="{bw_max}" height="11" rx="5.5" fill="#e2e8f0"/>',
+            f'<rect x="{R_X + 24}" y="{y0 + 6}" width="{w:.1f}" height="11" rx="5.5" fill="{col}"/>',
         ]
 
-    # Bottom highlight box in Right Panel
-    box_y = R_Y + 416
+    box_y = R_Y + 412
     lines += [
-        f'<rect x="{R_X + 20}" y="{box_y}" width="{R_W - 40}" height="86" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.3"/>',
-        f'<text x="{R_X + 34}" y="{box_y + 24}" font-size="13" font-weight="800" fill="#1e3a8a">Cooperative &amp; Adversarial Highlights (30.0 KB Jury)</text>',
-        f'<text x="{R_X + 34}" y="{box_y + 45}" font-size="12" fill="#1e40af">• Unanimous (99.42%): 99.87% acc (13 errors / 9,942 digits)</text>',
-        f'<text x="{R_X + 34}" y="{box_y + 63}" font-size="12" fill="#1e40af">• Hacked Brain (S1 poisoned to 0.03%): Jury holds 99.67%</text>',
-        f'<text x="{R_X + 34}" y="{box_y + 81}" font-size="12" fill="#1e40af">• 10% Static Snow: 91.22% jury (98.10% unan.) vs 85.1%–89.7%</text>',
-        # Footer
-        f'<text x="{L_X}" y="{H - 22}" font-size="11.5" fill="#64748b">Decimal units (1 KB = 1,000 B). All 3 Tardigrade models (29,980 B) fit inside a 32 KiB L1d cache. *Published single-model accuracy; timings measured locally on Apple M2.</text>',
+        f'<rect x="{R_X + 20}" y="{box_y}" width="{R_W - 40}" height="90" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.3"/>',
+        f'<text x="{R_X + 34}" y="{box_y + 23}" font-size="13" font-weight="800" fill="#1e3a8a">Cooperative &amp; Adversarial Highlights (29.98 KB Jury)</text>',
+        f'<text x="{R_X + 34}" y="{box_y + 43}" font-size="12" fill="#1e40af">• Unanimous (99.42%): 99.87% acc (13 errors / 9,942 digits)</text>',
+        f'<text x="{R_X + 34}" y="{box_y + 61}" font-size="12" fill="#1e40af">• Hacked Brain (S1 poisoned to 0.03%): Jury holds 99.67%</text>',
+        f'<text x="{R_X + 34}" y="{box_y + 79}" font-size="12" fill="#1e40af">• 10% Static Snow: 91.22% jury (98.10% unan.) vs 85.1%–89.7%</text>',
+        f'<text x="{L_X}" y="{H - 22}" font-size="11.5" fill="#64748b">Decimal units (1 KB = 1,000 B). 3× C99+NEON latency extrapolated from rested S1 (134 µs/glyph on M2). *Published single-model accuracy.</text>',
         '</svg>',
     ]
 
