@@ -51,7 +51,7 @@ def make_coop_svg() -> Path:
     # =========================================================================
     L_X, L_Y, L_W, L_H = 88, 110, 760, 520
     XMIN, XMAX = 85.0, 4200.0  # us
-    YMIN, YMAX = 99.64, 99.90
+    YMIN, YMAX = 99.52, 99.90
     sx = lambda us: L_X + L_W * (math.log10(us) - math.log10(XMIN)) / (math.log10(XMAX) - math.log10(XMIN))
     sy = lambda acc: L_Y + L_H * (1.0 - (acc - YMIN) / (YMAX - YMIN))
 
@@ -67,7 +67,7 @@ def make_coop_svg() -> Path:
         px = sx(us)
         lines.append(f'<line x1="{px:.1f}" y1="{L_Y}" x2="{px:.1f}" y2="{L_Y + L_H}" stroke="#e2e8f0" stroke-width="1"/>')
         lines.append(f'<text x="{px:.1f}" y="{L_Y + L_H + 24}" font-size="12.5" font-weight="600" fill="#334155" text-anchor="middle">{lbl}</text>')
-    for acc in [99.65, 99.70, 99.75, 99.80, 99.85, 99.90]:
+    for acc in [99.55, 99.60, 99.65, 99.70, 99.75, 99.80, 99.85, 99.90]:
         py = sy(acc)
         lines.append(f'<line x1="{L_X}" y1="{py:.1f}" x2="{L_X + L_W}" y2="{py:.1f}" stroke="#e2e8f0" stroke-width="1"/>')
         lines.append(f'<text x="{L_X - 10}" y="{py + 4:.1f}" font-size="12.5" font-weight="600" fill="#334155" text-anchor="end">{acc:.2f}%</text>')
@@ -84,8 +84,8 @@ def make_coop_svg() -> Path:
     for x, y in baselines:
         lines.append(f'<rect x="{sx(x)-6:.1f}" y="{sy(y)-6:.1f}" width="12" height="12" fill="#dc2626" stroke="#fff" stroke-width="1.5" rx="1.5"/>')
     lines += [
-        f'<text x="{sx(914.4):.1f}" y="{sy(99.68)+24:.1f}" font-size="12" font-weight="700" fill="#b91c1c" text-anchor="middle">Efficient-CapsNet</text>',
-        f'<text x="{sx(914.4):.1f}" y="{sy(99.68)+39:.1f}" font-size="11" fill="#b91c1c" text-anchor="middle">914 µs · 647 KB · 99.68%</text>',
+        f'<text x="{sx(914.4)+12:.1f}" y="{sy(99.68)+2:.1f}" font-size="12" font-weight="700" fill="#b91c1c" text-anchor="start">Efficient-CapsNet</text>',
+        f'<text x="{sx(914.4)+12:.1f}" y="{sy(99.68)+17:.1f}" font-size="11" fill="#b91c1c" text-anchor="start">914 µs · 647 KB · 99.68%</text>',
         f'<text x="{sx(1122.7)+12:.1f}" y="{sy(99.79)+12:.1f}" font-size="12" font-weight="700" fill="#b91c1c">An et al. (M5)</text>',
         f'<text x="{sx(1122.7)+12:.1f}" y="{sy(99.79)+27:.1f}" font-size="11" fill="#b91c1c">1.12 ms · 2.24 MB · 99.79%*</text>',
         f'<text x="{sx(2661.7)+8:.1f}" y="{sy(99.83)-26:.1f}" font-size="12" font-weight="700" fill="#b91c1c" text-anchor="end">Byerly HVC</text>',
@@ -97,8 +97,24 @@ def make_coop_svg() -> Path:
     lines.append(f'<circle cx="{sx(330.1):.1f}" cy="{sy(99.69):.1f}" r="7" fill="#059669" stroke="#fff" stroke-width="1.6"/>')
     lines.append(f'<circle cx="{sx(526.0):.1f}" cy="{sy(99.82):.1f}" r="7" fill="#059669" stroke="#fff" stroke-width="1.6"/>')
     lines += [
-        f'<text x="{sx(330.1)+12:.1f}" y="{sy(99.69)+4:.1f}" font-size="12" font-weight="700" fill="#047857">Zebra-v3 (330 µs · 58 KB · 99.69%)</text>',
+        f'<text x="{sx(330.1)+10:.1f}" y="{sy(99.69)+18:.1f}" font-size="12" font-weight="700" fill="#047857">Zebra-v3 (330 µs · 58 KB · 99.69%)</text>',
         f'<text x="{sx(526.0)+12:.1f}" y="{sy(99.82)+4:.1f}" font-size="12" font-weight="700" fill="#047857">Zebra-v5 (526 µs · 3.05 MB · 99.82%)</text>',
+    ]
+
+    # Singular Tardigrade examples
+    pure_x, pure_y = sx(1010.0), sy(99.56)
+    s2_x, s2_y = sx(2155.0), sy(99.62)
+    cas_x, cas_y = sx(185.7), sy(99.69)
+    lines += [
+        # Pure (6.6 KB, 1010 us PyTorch 1c)
+        f'<polygon points="{pure_x:.1f},{pure_y-8:.1f} {pure_x+8:.1f},{pure_y:.1f} {pure_x:.1f},{pure_y+8:.1f} {pure_x-8:.1f},{pure_y:.1f}" fill="#2563eb" stroke="#fff" stroke-width="1.6"/>',
+        f'<text x="{pure_x-12:.1f}" y="{pure_y+4:.1f}" font-size="11.5" font-weight="700" fill="#1d4ed8" text-anchor="end">Tardigrade-Pure (6.6 KB · 1.01 ms PyTorch · 99.56%)</text>',
+        # S2-k3 (16.0 KB, 2155 us C99+PyTorch 1c)
+        f'<circle cx="{s2_x:.1f}" cy="{s2_y:.1f}" r="7" fill="#0284c7" stroke="#fff" stroke-width="1.6"/>',
+        f'<text x="{s2_x:.1f}" y="{s2_y+21:.1f}" font-size="11.5" font-weight="700" fill="#0369a1" text-anchor="middle">Tardigrade-S2-k3 (16.0 KB · 2.16 ms PyTorch · 99.62%)</text>',
+        # Cascade (23.3 KB, ~186 us effective)
+        f'<circle cx="{cas_x:.1f}" cy="{cas_y:.1f}" r="7" fill="#f97316" stroke="#fff" stroke-width="1.6"/>',
+        f'<text x="{cas_x+10:.1f}" y="{cas_y-10:.1f}" font-size="11.5" font-weight="700" fill="#c2410c">Cascade (23.3 KB · ~186 µs · 99.69%)</text>',
     ]
 
     # Tardigrade points:
@@ -119,8 +135,8 @@ def make_coop_svg() -> Path:
         f'<text x="{s1_x:.1f}" y="{s1_y+39:.1f}" font-size="11" font-weight="600" fill="#9a3412" text-anchor="middle">134 µs · 7.4 KB · 99.68%</text>',
         # 1-core 3x S1-class dot
         f'<circle cx="{t3_1c_x:.1f}" cy="{t3_1c_y:.1f}" r="8" fill="#0284c7" stroke="#fff" stroke-width="1.8"/>',
-        f'<text x="{t3_1c_x+12:.1f}" y="{t3_1c_y-2:.1f}" font-size="12.5" font-weight="800" fill="#0369a1">3× C99+NEON (1 core)</text>',
-        f'<text x="{t3_1c_x+12:.1f}" y="{t3_1c_y+14:.1f}" font-size="11.5" font-weight="700" fill="#0284c7">~402 µs · 99.87% unanimous</text>',
+        f'<text x="{t3_1c_x+12:.1f}" y="{t3_1c_y-14:.1f}" font-size="12.5" font-weight="800" fill="#0369a1">3× C99+NEON (1 core)</text>',
+        f'<text x="{t3_1c_x+12:.1f}" y="{t3_1c_y+2:.1f}" font-size="11.5" font-weight="700" fill="#0284c7">~402 µs · 99.87% unanimous</text>',
         # 3-tardigrade mascot cluster at 3-core parallel (134 us, 99.87%)
         f'<circle cx="{t3_3c_x:.1f}" cy="{t3_3c_y:.1f}" r="28" fill="#bae6fd" opacity="0.4"/>',
         f'<circle cx="{t3_3c_x:.1f}" cy="{t3_3c_y:.1f}" r="6" fill="#0284c7" stroke="#fff" stroke-width="1.6"/>',
