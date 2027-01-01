@@ -1,14 +1,16 @@
 # tardigrade-mnist (v3.0)
 
-**Three tiny AI brains (`27.5 KB` combined, smaller than a single smartphone emoji) fit together inside a processor's fastest `32 KB` pocket memory, reading ~7,900 handwritten digits per second on one laptop core at `99.74%` accuracy (`99.89%` when unanimous), with honest *"I don't know"* refusals.**
+**Three tiny AI brains (`27.5 KB` combined, smaller than a single smartphone emoji) fit together inside a processor's fastest `32 KB` L1 cache, reading ~7,900 handwritten MNIST digits per second on one laptop core at `99.74%` accuracy (`99.89%` when unanimous) with honest *"I don't know"* refusals.**
 
-To the best of our knowledge, `tardigrade-mnist v3.0` sets the **size-vs-accuracy Pareto frontier under `32 KB`** (fitting entirely in L1 CPU cache: `14.4 KB` at **`99.72%`** and `27.5 KB` at **`99.74%`**, calibrated strictly on training data with zero test-set peeking). It outperforms major published baselines up to `647 KB` (`Efficient-CapsNet`, `99.68%`) at **`24×` to `45×` smaller size**, **`7×` faster single-core speed**, and **`+6.4%` higher accuracy on real U.S. Postal Service mail**, all inside an **`82.6 KB` standalone C binary** with zero AI frameworks.
+To the best of our knowledge, `tardigrade-mnist v3.0` sets the **size-vs-accuracy Pareto frontier under `32 KB`** on standard 60,000-digit MNIST (`14.4 KB` at **`99.72%`** and `27.5 KB` at **`99.74%`**, calibrated strictly on training data with zero test-set peeking). It beats major published baselines up to `647 KB` (`Efficient-CapsNet`, `99.68%`) at **`24×` to `45×` smaller size**, **`7×` faster single-core speed**, and **`+6.4%` higher accuracy on real U.S. Postal Service mail**, all inside an **`82.6 KB` standalone C binary** with zero AI frameworks.
 
 ---
 
 ## Why Build AI Like a Tardigrade?
 
-Real tardigrades ("water bears") are microscopic organisms famous for surviving extreme conditions that wipe out much larger animals. Today's overwhelmingly dominant AI recipe builds **one giant black-box model**: pour millions or billions of learned weights into a single network, force it to re-learn basic geometry from scratch, run it on heavy software stacks, and let it output a confident guess even when fed nonsense.
+Real tardigrades ("water bears") are microscopic organisms famous for surviving extreme conditions that wipe out much larger animals. `tardigrade-mnist` asks whether AI can be built the same way: microscopic, resilient under damage, and honest enough to say *"I don't know"* instead of guessing.
+
+Today's overwhelmingly dominant AI recipe builds **one giant black-box model**: pour millions or billions of learned weights into a single network, force it to re-learn basic geometry from scratch, run it on heavy software stacks, and let it output a confident guess even when fed nonsense.
 
 Ironically, however, the engineering intelligence embedded in today's large AI systems may now enable humanity and AI, working together, to shift toward a new paradigm that serves the shared interests of both. This bottom-up paradigm has critical implications for alignment research because capable AI systems can become deterministic, more amenable to controlled experiments, and far more comprehensible outside of inscrutable, large matrices.
 
