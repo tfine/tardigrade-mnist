@@ -67,7 +67,7 @@
 <polygon points="380.6,269.0 388.6,277.0 380.6,285.0 372.6,277.0" fill="#2563eb" stroke="#fff" stroke-width="1.6"/>
 <text x="392.6" y="291.0" font-size="12" font-weight="700" fill="#1d4ed8">Tardigrade-Pure (7.0 KB · 99.63%)</text>
 <circle cx="387.5" cy="249.6" r="7" fill="#eab308" stroke="#fff" stroke-width="1.8"/>
-<g transform="translate(361.5,231.6) scale(0.330)">
+<g transform="translate(387.5,230.6) scale(0.330)">
   <ellipse cx="0" cy="24" rx="34" ry="5.5" fill="#fef08a" opacity="0.50"/>
   <g fill="#eab308" stroke="#854d0e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <path d="M -22 10 L -26 21 L -20 22 L -16 12 Z"/>

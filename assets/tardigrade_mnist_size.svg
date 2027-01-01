@@ -55,7 +55,7 @@
 <polygon points="210.2,345.9 218.2,353.9 210.2,361.9 202.2,353.9" fill="#2563eb" stroke="#fff" stroke-width="1.8"/>
 <text x="223.2" y="358.4" font-size="12.5" font-weight="700" fill="#1d4ed8">Tardigrade-Pure (0 B frontend): 7.0 KB · 99.63%</text>
 <circle cx="218.7" cy="297.0" r="7.5" fill="#eab308" stroke="#fff" stroke-width="2"/>
-<g transform="translate(190.7,277.0) scale(0.340)">
+<g transform="translate(218.7,277.0) scale(0.340)">
   <ellipse cx="0" cy="24" rx="34" ry="5.5" fill="#fef08a" opacity="0.50"/>
   <g fill="#eab308" stroke="#854d0e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <path d="M -22 10 L -26 21 L -20 22 L -16 12 Z"/>
@@ -73,7 +73,7 @@
   <circle cx="23" cy="-5.5" r="2.4" fill="#0f172a"/>
   <circle cx="23.8" cy="-6.3" r="0.8" fill="#ffffff"/>
 </g>
-<text x="208.7" y="261.0" text-anchor="middle" font-size="12.5" font-weight="800" fill="#a16207">S1 (top solo): 7.4 KB · 99.68%</text>
+<text x="218.7" y="261.0" text-anchor="middle" font-size="12.5" font-weight="800" fill="#a16207">S1 (top solo): 7.4 KB · 99.68%</text>
 <circle cx="401.8" cy="262.9" r="6" fill="#fb923c" stroke="#c2410c" stroke-width="1.6"/>
 <text x="401.8" y="282.9" text-anchor="middle" font-size="11.5" font-weight="600" fill="#9a3412">v2.0 Cascade-23K (23.1 KB · 99.71%)</text>
 <circle cx="549.2" cy="285.7" r="7" fill="#0f8a5f" stroke="#fff" stroke-width="1.8"/>
