@@ -1,23 +1,23 @@
 # tardigrade-mnist (v3.0)
 
-**Three tiny AI brains (`27.5 KB` combined — smaller than a single smartphone emoji) fit together inside a processor's fastest `32 KB` pocket memory, reading ~7,900 handwritten digits per second on one laptop core at `99.74%` accuracy (`99.89%` when unanimous) with zero cloud, zero Python AI frameworks, and honest *"I don't know"* refusals.**
+**Three tiny AI brains (`27.5 KB` combined, smaller than a single smartphone emoji) fit together inside a processor's fastest `32 KB` pocket memory, reading ~7,900 handwritten digits per second on one laptop core at `99.74%` accuracy (`99.89%` when unanimous) with zero cloud, zero Python AI frameworks, and honest *"I don't know"* refusals.**
 
-To the best of our knowledge, `tardigrade-mnist v3.0` sets the **size-vs-accuracy Pareto frontier under `32 KB`** (fitting entirely in L1 CPU cache: `14.4 KB` at **`99.72%`** and `27.5 KB` at **`99.74%`**, calibrated strictly on training data with zero test-set peeking) — outperforming major published baselines up to `647 KB` (`Efficient-CapsNet`, `99.68%`) at **`24×–45×` smaller size**, **`7×` faster single-core speed**, and **`+6.4%` higher accuracy on real U.S. Postal Service mail**, all inside an **`82.6 KB` standalone C binary** with zero AI frameworks.
+To the best of our knowledge, `tardigrade-mnist v3.0` sets the **size-vs-accuracy Pareto frontier under `32 KB`** (fitting entirely in L1 CPU cache: `14.4 KB` at **`99.72%`** and `27.5 KB` at **`99.74%`**, calibrated strictly on training data with zero test-set peeking). It outperforms major published baselines up to `647 KB` (`Efficient-CapsNet`, `99.68%`) at **`24×` to `45×` smaller size**, **`7×` faster single-core speed**, and **`+6.4%` higher accuracy on real U.S. Postal Service mail**, all inside an **`82.6 KB` standalone C binary** with zero AI frameworks.
 
 ---
 
 ## Why Build AI Like a Tardigrade?
 
-Real tardigrades ("water bears") are microscopic organisms famous for surviving extreme conditions that wipe out much larger animals. Today's mainstream AI builds one giant black-box model — millions or billions of weights, heavy cloud stacks, and confident guesses even on nonsense inputs.
+Real tardigrades ("water bears") are microscopic organisms famous for surviving extreme conditions that wipe out much larger animals. Today's mainstream AI builds one giant black-box model with millions or billions of weights, heavy cloud stacks, and confident guesses even on nonsense inputs.
 
 **`tardigrade-mnist`** (by **Todd Fine and Gemini AI**, inspired by [`zebra-mnist`](https://github.com/MaximeRivest/zebra-mnist)) explores the opposite path on the classic `28×28` handwritten-digit benchmark **MNIST**:
 
-1. **Let exact math do what math already knows.** Centuries-old geometry (straightening tilted strokes, measuring thickness, finding closed loops) takes zero learned weights — freeing the neural models to be **`24×` to `45×` smaller** while focusing strictly on messy human handwriting.
-2. **Small diverse brains beat one bigger solo guesser — using a "cascade" (multi-step handoff).**  
+1. **Let exact math do what math already knows.** Centuries-old geometry (straightening tilted strokes, measuring thickness, finding closed loops) takes zero learned weights, freeing the neural models to be **`24×` to `45×` smaller** while focusing strictly on messy human handwriting.
+2. **Small diverse brains beat one bigger solo guesser via a "cascade" (multi-step handoff).**  
    A **cascade** means reading easy digits with the smallest, fastest brain first, and only waking a second or third specialist brain on the few percent of messy, ambiguous scribbles. Our first-pass reader is **`S1`** ("Stage 1"), a `7.4 KB` geometry-assisted brain:
    - **`Cascade-15K` (`14.4 KB`, `99.72%` / `28` misses, `~128 µs`):** `S1` reads `96.2%` of clear digits on its own and wakes a `7.0 KB` raw-pixel partner (`Pure`) only on the ambiguous `3.8%`. It is **`45×` smaller than `Efficient-CapsNet` (`647 KB`, `99.68%`)** with fewer errors, and reads **real U.S. Postal Service zip codes at `98.01%`** (vs. `91.58%` for `Efficient-CapsNet`).
-   - **`Cascade-27K` (`27.5 KB`, `99.74%` / `26` misses, `~127 µs`):** Adds a third, architecturally distinct `13.1 KB` raw-pixel specialist (`Pure15K`) that wakes on just **`0.7%`** of digits — breaking past the `28`-miss ceiling of much larger models while staying comfortably inside `32 KB` L1 cache.
-   - **High-trust unanimous mode (`99.89%`):** When all three brains agree (`99.27%` of digits), accuracy reaches **`99.89%` (`11` misses out of `9,927`)** — right at the ~15-digit floor where human labelers themselves disagreed — while flagging the remaining `0.7%` of ambiguous scribbles for review.
+   - **`Cascade-27K` (`27.5 KB`, `99.74%` / `26` misses, `~127 µs`):** Adds a third, architecturally distinct `13.1 KB` raw-pixel specialist (`Pure15K`) that wakes on just **`0.7%`** of digits. That breaks past the `28`-miss ceiling of much larger models while staying comfortably inside `32 KB` L1 cache.
+   - **High-trust unanimous mode (`99.89%`):** When all three brains agree (`99.27%` of digits), accuracy reaches **`99.89%` (`11` misses out of `9,927`)**, right at the ~15-digit floor where human labelers themselves disagreed, while flagging the remaining `0.7%` of ambiguous scribbles for review.
 3. **Refuse to bluff, and survive damage.** Every model file is checked byte-for-byte on startup; blank pages, ink blots, and tampered files trigger an immediate refusal instead of a hallucinated guess. Even if one brain is completely sabotaged (`0%` accuracy alone), the remaining two outvote it and hold **`99.68%`**.
 4. **Runs unplugged in one `55 KB` C program.** Works offline across `Apple`, `Intel`, `AMD`, `ARM`, `RISC-V`, and web browsers with zero PyTorch or TensorFlow required.
 
@@ -36,7 +36,7 @@ Real tardigrades ("water bears") are microscopic organisms famous for surviving 
 | `Tardigrade-Pure` (solo, raw pixels) | `7.0 KB` | `99.63%` (`37`) | `131 µs` | Zero geometry preprocessing |
 | *Ref:* `Zebra-v3` | `58.0 KB` | `99.69%` (`31`) | `330 µs` | FP32 |
 | *Ref:* `Efficient-CapsNet` | `647 KB` | `99.68%` (`32`) | `914 µs` | `91.58%` real USPS mail |
-| *Ref:* `LeNet-5` (classic CNN) | `~240 KB` | `~99.15%` (`~85`) | — | FP32 (`~60 KB` INT8) |
+| *Ref:* `LeNet-5` (classic CNN) | `~240 KB` | `~99.15%` (`~85`) | n/a | FP32 (`~60 KB` INT8) |
 | *Ref:* `An et al. (M5)` / `Byerly HVC` | `2.24–3.35 MB` | `99.79%–99.83%*` | `1.1–2.7 ms` | Multi-megabyte SOTA |
 
 *\*Published single-model accuracy. Decimal units (`1 KB = 1,000 B`; `32 KiB L1 cache = 32,768 B`). All Tardigrade speeds measured directly in native C99 on one Apple M2 core (`55.2 KB` standalone engine, `0 B` mutable startup memory).*
@@ -69,4 +69,4 @@ python3 verify.py --bench-c99 --check-portable-scalar
 python3 l1_jury_demo.py
 ```
 
-*Scope: `tardigrade-mnist` is a self-contained digit-classification engine for cropped `28×28` grayscale digits — not a full page OCR scanner. Releases `v1.0` and `v2.0` remain tagged in git for exact historical reproduction.*
+*Scope: `tardigrade-mnist` is a self-contained digit-classification engine for cropped `28×28` grayscale digits, not a full page OCR scanner. Releases `v1.0` and `v2.0` remain tagged in git for exact historical reproduction.*
