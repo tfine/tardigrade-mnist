@@ -191,7 +191,7 @@ def main() -> None:
     dp = ctypes.POINTER(ctypes.c_double)
     i32p = ctypes.POINTER(ctypes.c_int32)
 
-    print(f"[tardigrade-mnist v2.0] official MNIST SHA-256 OK | C99 engine={lib_path.stat().st_size:,} B ({lib_path.name})")
+    print(f"[tardigrade-mnist v3.0] official MNIST SHA-256 OK | C99 engine={lib_path.stat().st_size:,} B ({lib_path.name})")
 
     # 0. Verify fail-closed input & tampered-weight safety traps in C99
     f_tmp = np.zeros(20 * 784, dtype=np.float32)
@@ -255,6 +255,56 @@ def main() -> None:
         f"{100*(1-jury_err/10000):.2f}% ({jury_err} err) | Unanimous ({100*unan.mean():.2f}%): {100*(1-unan_err/unan.sum()):.2f}% ({unan_err} err)"
     )
 
+    lib.tg_infer_pure15k_batch_c99.argtypes = [fp, ctypes.c_int, fp, fp]
+    lib.tg_infer_pure15k_batch_c99.restype = None
+    lib.tg_bench_pure15k_b1_c99.argtypes = [fp, ctypes.c_int, ctypes.c_int, fp, dp, fp]
+    lib.tg_bench_pure15k_b1_c99.restype = None
+
+    # 3b. v3.0 Stateless L1 Cascades: Cascade-15K (14.4 KB) & Cascade-27K (27.5 KB < 32 KiB L1d)
+    p15_specs = [(0,16,9),(1,16,1),(0,24,144),(1,24,1),(0,32,216),(1,32,1),(0,40,288),(1,40,1),(0,10,80),(1,10,1)]
+    p15_path = HERE / "weights" / "tardigrade_pure15k_nf4.bin"
+    p15_blob = np.frombuffer(p15_path.read_bytes(), dtype=np.uint8)
+    b_p15 = int(p15_blob.size)
+    k15 = np.array([s[0] for s in p15_specs], dtype=np.int32)
+    r15 = np.array([s[1] for s in p15_specs], dtype=np.int32)
+    c15 = np.array([s[2] for s in p15_specs], dtype=np.int32)
+    ar_p15 = np.zeros(int((r15 * c15).sum()), dtype=np.float32)
+    n15 = lib.tg_unpack_weight_blob_c99(
+        p15_blob.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)), b_p15, len(p15_specs),
+        k15.ctypes.data_as(i32p), r15.ctypes.data_as(i32p), c15.ctypes.data_as(i32p), ar_p15.ctypes.data_as(fp),
+    )
+    assert n15 == ar_p15.size
+    lg_p15 = np.zeros((10000, 10), dtype=np.float32)
+    lib.tg_infer_pure15k_batch_c99(x_np.ctypes.data_as(fp), 10000, ar_p15.ctypes.data_as(fp), lg_p15.ctypes.data_as(fp))
+
+    def margin2(z: np.ndarray) -> np.ndarray:
+        part = np.partition(z, -2, axis=1)
+        return part[:, -1] - part[:, -2]
+
+    # v3.0 Cascade-15K (14,354 B = S1 + Pure, zero-t10k-leak tau1=3.5, w_pure=0.35)
+    ls1_raw, lsp_raw = log_sm(lg_s1), log_sm(lg_pure)
+    wk15 = margin2(lg_s1) < 3.5
+    pr_c15 = np.where(wk15[:, None], 0.65 * ls1_raw + 0.35 * lsp_raw, ls1_raw).argmax(1)
+    err_c15 = int((pr_c15 != y_np).sum())
+    print(f"  v3.0 Cascade-15K (<16 KiB, Pure C99):   {b_s1+b_pure:5d} B (S1+Pure)      | {100*(1-err_c15/10000):.2f}% ({err_c15} err, {100*wk15.mean():.2f}% routed)")
+
+    # v3.0 Cascade-27K (27,458 B = S1 + Pure + Pure15K, zero-t10k-leak T=(0.65,0.90,0.60), tau=(3.5,2.0))
+    ls1_t, lsp_t, ls15_t = log_sm(lg_s1 / 0.65), log_sm(lg_pure / 0.90), log_sm(lg_p15 / 0.60)
+    wk_p = margin2(ls1_t) < 3.5
+    f2_t = 0.65 * ls1_t + 0.35 * lsp_t
+    wk_15 = wk_p & ((ls1_t.argmax(1) != lsp_t.argmax(1)) | (margin2(f2_t) < 2.0))
+    f3_t = 0.35 * ls1_t + 0.25 * lsp_t + 0.40 * ls15_t
+    pr_c27 = np.where(wk_15, f3_t.argmax(1), np.where(wk_p, f2_t.argmax(1), ls1_t.argmax(1)))
+    err_c27 = int((pr_c27 != y_np).sum())
+    pr_15 = lg_p15.argmax(1)
+    unan27 = (pr_p == pr_1) & (pr_1 == pr_15)
+    unan27_err = int((pr_1[unan27] != y_np[unan27]).sum())
+    print(
+        f"  v3.0 Cascade-27K (<32 KiB, Pure C99):   {b_s1+b_pure+b_p15:5d} B (S1+Pure+P15K) | "
+        f"{100*(1-err_c27/10000):.2f}% ({err_c27} err, {100*wk_p.mean():.2f}%/{100*wk_15.mean():.2f}% rt) | "
+        f"Unanimous ({100*unan27.mean():.2f}%): {100*(1-unan27_err/unan27.sum()):.2f}% ({unan27_err} err)"
+    )
+
     if args.bench_c99:
         NB = 500
         xb = x_np[:NB]
@@ -274,7 +324,11 @@ def main() -> None:
         )
         lib.tg_bench_s2_b1_c99(xb.ctypes.data_as(fp), NB, 60, 0, 5, 0.85, 0, ar_s2.ctypes.data_as(fp), us_2.ctypes.data_as(dp), t_lg.ctypes.data_as(fp))
 
-        print(f"  [C99 1-core B=1 Latency] Pure: median={np.median(us_p):.1f} us | S1: median={np.median(us_1):.1f} us | Cascade-23K: median={np.median(us_c):.1f} us (mean={np.mean(us_c):.1f} us) | S2: median={np.median(us_2):.1f} us")
+        us_15 = np.zeros(NB, dtype=np.float64)
+        lib.tg_bench_pure15k_b1_c99(xb.ctypes.data_as(fp), NB, 60, ar_p15.ctypes.data_as(fp), us_15.ctypes.data_as(dp), t_lg.ctypes.data_as(fp))
+        c15_us = np.median(us_1) + float(wk15.mean()) * np.median(us_p)
+        c27_us = np.median(us_1) + float(wk_p.mean()) * np.median(us_p) + float(wk_15.mean()) * np.median(us_15)
+        print(f"  [C99 1-core B=1 Latency] Pure: {np.median(us_p):.1f} us | S1: {np.median(us_1):.1f} us | Pure15K: {np.median(us_15):.1f} us | Cascade-15K: ~{c15_us:.1f} us | Cascade-27K: ~{c27_us:.1f} us | S2: {np.median(us_2):.1f} us")
 
     if args.check_portable_scalar:
         lib_sc, path_sc = compile_runtime(force_scalar=True)

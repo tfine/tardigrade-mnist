@@ -1,88 +1,209 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
-<defs><style>text { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif; }</style></defs>
-<rect width="1280" height="720" fill="#ffffff"/>
-<rect x="132" y="42" width="1100" height="25.5" fill="#f1f5f9"/>
-<line x1="132" y1="67.5" x2="1232" y2="67.5" stroke="#64748b" stroke-width="1.6" stroke-dasharray="5,5"/>
-<text x="146" y="59.5" font-size="13.5" font-weight="700" fill="#475569">MNIST label-noise ceiling (~99.85% / 15 mislabeled digits)</text>
-<line x1="173.2" y1="42" x2="173.2" y2="612" stroke="#e2e8f0" stroke-width="1"/>
-<text x="173.2" y="638" font-size="13.5" font-weight="600" fill="#334155" text-anchor="middle">1 KB</text>
-<line x1="333.5" y1="42" x2="333.5" y2="612" stroke="#e2e8f0" stroke-width="1"/>
-<text x="333.5" y="638" font-size="13.5" font-weight="600" fill="#334155" text-anchor="middle">4 KB</text>
-<line x1="413.6" y1="42" x2="413.6" y2="612" stroke="#e2e8f0" stroke-width="1"/>
-<text x="413.6" y="638" font-size="13.5" font-weight="600" fill="#334155" text-anchor="middle">8 KB</text>
-<line x1="573.9" y1="42" x2="573.9" y2="612" stroke="#e2e8f0" stroke-width="1"/>
-<text x="573.9" y="638" font-size="13.5" font-weight="600" fill="#334155" text-anchor="middle">32 KB</text>
-<line x1="734.1" y1="42" x2="734.1" y2="612" stroke="#e2e8f0" stroke-width="1"/>
-<text x="734.1" y="638" font-size="13.5" font-weight="600" fill="#334155" text-anchor="middle">128 KB</text>
-<line x1="891.6" y1="42" x2="891.6" y2="612" stroke="#e2e8f0" stroke-width="1"/>
-<text x="891.6" y="638" font-size="13.5" font-weight="600" fill="#334155" text-anchor="middle">500 KB</text>
-<line x1="1051.9" y1="42" x2="1051.9" y2="612" stroke="#e2e8f0" stroke-width="1"/>
-<text x="1051.9" y="638" font-size="13.5" font-weight="600" fill="#334155" text-anchor="middle">2 MB</text>
-<line x1="1212.1" y1="42" x2="1212.1" y2="612" stroke="#e2e8f0" stroke-width="1"/>
-<text x="1212.1" y="638" font-size="13.5" font-weight="600" fill="#334155" text-anchor="middle">8 MB</text>
-<line x1="132" y1="67.5" x2="1232" y2="67.5" stroke="#e2e8f0" stroke-width="1"/>
-<text x="120" y="72.5" font-size="13" font-weight="600" fill="#334155" text-anchor="end">99.85% (15)</text>
-<line x1="132" y1="118.7" x2="1232" y2="118.7" stroke="#e2e8f0" stroke-width="1"/>
-<text x="120" y="123.7" font-size="13" font-weight="600" fill="#334155" text-anchor="end">99.80% (20)</text>
-<line x1="132" y1="190.8" x2="1232" y2="190.8" stroke="#e2e8f0" stroke-width="1"/>
-<text x="120" y="195.8" font-size="13" font-weight="600" fill="#334155" text-anchor="end">99.70% (30)</text>
-<line x1="132" y1="281.7" x2="1232" y2="281.7" stroke="#e2e8f0" stroke-width="1"/>
-<text x="120" y="286.7" font-size="13" font-weight="600" fill="#334155" text-anchor="end">99.50% (50)</text>
-<line x1="132" y1="405.0" x2="1232" y2="405.0" stroke="#e2e8f0" stroke-width="1"/>
-<text x="120" y="410.0" font-size="13" font-weight="600" fill="#334155" text-anchor="end">99.00% (100)</text>
-<line x1="132" y1="528.4" x2="1232" y2="528.4" stroke="#e2e8f0" stroke-width="1"/>
-<text x="120" y="533.4" font-size="13" font-weight="600" fill="#334155" text-anchor="end">98.00% (200)</text>
-<line x1="132" y1="42" x2="132" y2="612" stroke="#94a3b8" stroke-width="1.4"/>
-<line x1="132" y1="612" x2="1232" y2="612" stroke="#94a3b8" stroke-width="1.4"/>
-<text x="682.0" y="672" font-size="16" font-weight="700" fill="#1e293b" text-anchor="middle">Model Size in Bytes (log scale — learned weights)</text>
-<text x="26" y="327.0" font-size="15.5" font-weight="700" fill="#1e293b" text-anchor="middle" transform="rotate(-90 26 327.0)">MNIST Accuracy % (log error scale, errors / 10k)</text>
-<polyline points="220.1,509.6 413.6,477.2 413.6,298.7" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5,5"/>
-<polygon points="220.1,501.6 228.1,509.6 220.1,517.6 212.1,509.6" fill="#64748b" stroke="#ffffff" stroke-width="1.4"/>
-<polygon points="413.6,469.2 421.6,477.2 413.6,485.2 405.6,477.2" fill="#64748b" stroke="#ffffff" stroke-width="1.4"/>
-<polygon points="413.6,290.7 421.6,298.7 413.6,306.7 405.6,298.7" fill="#64748b" stroke="#ffffff" stroke-width="1.4"/>
-<line x1="404.1" y1="202.3" x2="645.4" y2="202.3" stroke="#fb923c" stroke-width="2.2" stroke-dasharray="6,4"/>
-<circle cx="645.4" cy="202.3" r="6.0" fill="#fff7ed" stroke="#ea580c" stroke-width="2.0"/>
-<line x1="404.1" y1="202.3" x2="536.3" y2="184.8" stroke="#ea580c" stroke-width="2.6"/>
-<polygon points="397.9,218.1 407.9,228.1 397.9,238.1 387.9,228.1" fill="#2563eb" stroke="#ffffff" stroke-width="1.8"/>
-<polyline points="921.5,202.3 1064.9,127.3 1111.4,89.7" fill="none" stroke="#c8372d" stroke-width="2.8" stroke-dasharray="10,7"/>
-<rect x="915.5" y="196.3" width="12" height="12" fill="#c8372d" stroke="#ffffff" stroke-width="1.5" rx="1.5"/>
-<rect x="1058.9" y="121.3" width="12" height="12" fill="#c8372d" stroke="#ffffff" stroke-width="1.5" rx="1.5"/>
-<rect x="1105.4" y="83.7" width="12" height="12" fill="#c8372d" stroke="#ffffff" stroke-width="1.5" rx="1.5"/>
-<polyline points="642.7,196.6 1100.7,99.9" fill="none" stroke="#0f8a5f" stroke-width="3.0"/>
-<circle cx="642.7" cy="196.6" r="7.5" fill="#0f8a5f" stroke="#ffffff" stroke-width="1.6"/>
-<circle cx="1100.7" cy="99.9" r="16" fill="#6ee7b7" opacity="0.45"/>
-<polygon points="1100.7,86.9 1103.9,95.5 1113.0,95.9 1105.9,101.6 1108.3,110.4 1100.7,105.4 1093.0,110.4 1095.5,101.6 1088.3,95.9 1097.5,95.5" fill="#0f8a5f" stroke="#ffffff" stroke-width="1.5"/>
-<circle cx="404.1" cy="202.3" r="8.0" fill="#ea580c" stroke="#ffffff" stroke-width="1.8"/>
-<circle cx="536.3" cy="184.8" r="19" fill="#fdba74" opacity="0.45"/>
-<polygon points="536.3,170.3 539.9,179.8 550.1,180.3 542.2,186.7 544.8,196.5 536.3,191.0 527.7,196.5 530.4,186.7 522.5,180.3 532.6,179.8" fill="#ea580c" stroke="#ffffff" stroke-width="1.9"/>
-<text x="220.1" y="533.6" font-size="12.5" font-weight="700" fill="#475569">Sub-1K MLP (~1–3 KB) · ~98.2%</text>
-<text x="427.6" y="481.2" font-size="12.5" font-weight="700" fill="#475569">TinyML INT8 MLP (~8 KB) · ~98.5%</text>
-<text x="427.6" y="303.7" font-size="12.5" font-weight="700" fill="#475569">Compact Micro-CNN (~8 KB, no frontend) · ~99.45%</text>
-<text x="411.9" y="241.1" font-size="12.8" font-weight="800" fill="#1d4ed8">Tardigrade-Pure (0 B frontend): 7.0 KB · 99.63% (37)</text>
-<text x="394.1" y="188.3" font-size="12.8" font-weight="800" fill="#c2410c" text-anchor="end">S1: 7.4 KB · 99.68% (32)</text>
-<text x="536.3" y="156.8" font-size="14.2" font-weight="800" fill="#c2410c" text-anchor="middle">Cascade-23K (Pure C99): 23.1 KB · 99.71% (29)</text>
-<text x="645.4" y="226.3" font-size="11.8" font-weight="700" fill="#9a3412" text-anchor="middle">59.4 KB S1+C99</text>
-<text x="656.7" y="208.6" font-size="12.8" font-weight="800" fill="#0f8a5f">Zebra-v3 (58 KB · 99.69%)</text>
-<text x="921.5" y="226.3" font-size="13" font-weight="800" fill="#b91c1c" text-anchor="middle">Efficient-CapsNet</text>
-<text x="921.5" y="242.3" font-size="12" font-weight="600" fill="#b91c1c" text-anchor="middle">647 KB · 99.68%</text>
-<text x="1078.9" y="141.3" font-size="12.8" font-weight="800" fill="#b91c1c">An et al. (M5)</text>
-<text x="1078.9" y="156.3" font-size="11.8" font-weight="600" fill="#b91c1c">2.24 MB · 99.79%*</text>
-<text x="1078.7" y="87.9" font-size="13.5" font-weight="800" fill="#0f8a5f" text-anchor="end">Zebra-v5 (8-view)</text>
-<text x="1078.7" y="103.9" font-size="12" font-weight="600" fill="#0f8a5f" text-anchor="end">3.05 MB · 99.82%</text>
-<text x="1125.4" y="90.7" font-size="12.8" font-weight="800" fill="#b91c1c">Byerly HVC</text>
-<text x="1125.4" y="105.7" font-size="11.8" font-weight="600" fill="#b91c1c">3.35 MB · 99.83%*</text>
-<rect x="817" y="432" width="400" height="166" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
-<polygon points="841.0,447.0 843.4,452.8 849.6,453.2 844.8,457.2 846.3,463.3 841.0,460.0 835.7,463.3 837.2,457.2 832.4,453.2 838.6,452.8" fill="#ea580c"/>
-<text x="861" y="461" font-size="12.6" font-weight="700" fill="#1e293b">Tardigrade v2.0 S1 / Cascade-23K (Pure C99)</text>
-<circle cx="841" cy="480" r="5.5" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
-<text x="861" y="485" font-size="12.6" font-weight="600" fill="#1e293b">Tardigrade S1 total (59.4 KB incl. 52.1 KB C99)</text>
-<polygon points="841,497 848,504 841,511 834,504" fill="#2563eb"/>
-<text x="861" y="509" font-size="12.6" font-weight="700" fill="#1e293b">Tardigrade-Pure (7.0 KB, 0 B frontend, C99)</text>
-<polygon points="841,522 847,528 841,534 835,528" fill="#64748b"/>
-<text x="861" y="533" font-size="12.6" font-weight="600" fill="#1e293b">TinyML / small-MNIST community tiers</text>
-<line x1="829" y1="554" x2="853" y2="554" stroke="#0f8a5f" stroke-width="3.0"/>
-<text x="861" y="559" font-size="12.6" font-weight="600" fill="#1e293b">Zebra-MNIST (FP32)</text>
-<line x1="829" y1="578" x2="853" y2="578" stroke="#c8372d" stroke-width="2.6" stroke-dasharray="7,5"/>
-<text x="861" y="583" font-size="12.6" font-weight="600" fill="#1e293b">Published baselines (FP32)</text>
-<text x="132" y="706" font-size="11.3" fill="#64748b">Log-log plot: model size (decimal: 1 KB = 1,000 B) vs. MNIST error rate (inverted so higher = better). *Published single-model accuracy.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="740" viewBox="0 0 1360 740">
+<defs>
+  <style>text { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif; }</style>
+  <filter id="card-shadow" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/></filter>
+</defs>
+<rect width="1360" height="740" fill="#ffffff"/>
+<text x="48" y="34" font-size="22" font-weight="800" fill="#0f172a">Tardigrade-MNIST v3.0 · Full Small-Model Landscape (Log-Error Scale, Pure C99)</text>
+<text x="48" y="56" font-size="13.5" font-weight="500" fill="#475569">Comparing &lt; 32 KiB L1-resident Tardigrade cascades against TinyML, LeNet-5, DiffLogic, TFLite Micro, and multi-MB models</text>
+<rect x="114" y="72" width="467.6" height="566" fill="#f0fdfa" opacity="0.72"/>
+<rect x="114" y="72" width="1198" height="34.4" fill="#f1f5f9"/>
+<line x1="114" y1="106.4" x2="1312" y2="106.4" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5,5"/>
+<text x="128" y="98.4" font-size="13" font-weight="700" fill="#475569">MNIST label-noise ceiling (~99.85% / 15 mislabeled digits)</text>
+<line x1="127.7" y1="72" x2="127.7" y2="638" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="127.7" y="662" text-anchor="middle" font-size="13" font-weight="600" fill="#475569">1 KB</text>
+<line x1="308.0" y1="72" x2="308.0" y2="638" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="308.0" y="662" text-anchor="middle" font-size="13" font-weight="600" fill="#475569">4 KB</text>
+<line x1="398.2" y1="72" x2="398.2" y2="638" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="398.2" y="662" text-anchor="middle" font-size="13" font-weight="600" fill="#475569">8 KB</text>
+<line x1="581.6" y1="72" x2="581.6" y2="638" stroke="#0d9488" stroke-width="1.6" stroke-dasharray="6,4"/>
+<text x="581.6" y="662" text-anchor="middle" font-size="13" font-weight="800" fill="#0f766e">32 KiB</text>
+<line x1="758.8" y1="72" x2="758.8" y2="638" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="758.8" y="662" text-anchor="middle" font-size="13" font-weight="600" fill="#475569">128 KB</text>
+<line x1="936.0" y1="72" x2="936.0" y2="638" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="936.0" y="662" text-anchor="middle" font-size="13" font-weight="600" fill="#475569">500 KB</text>
+<line x1="1116.4" y1="72" x2="1116.4" y2="638" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="1116.4" y="662" text-anchor="middle" font-size="13" font-weight="600" fill="#475569">2 MB</text>
+<line x1="1296.7" y1="72" x2="1296.7" y2="638" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="1296.7" y="662" text-anchor="middle" font-size="13" font-weight="600" fill="#475569">8 MB</text>
+<text x="573.6" y="124.4" text-anchor="end" font-size="11.5" font-weight="700" fill="#0f766e">32 KiB L1d cache</text>
+<line x1="114" y1="595.8" x2="1312" y2="595.8" stroke="#e2e8f0" stroke-width="1"/>
+<text x="104" y="600.3" text-anchor="end" font-size="12.5" font-weight="600" fill="#475569">98.00% (200)</text>
+<line x1="114" y1="541.5" x2="1312" y2="541.5" stroke="#e2e8f0" stroke-width="1"/>
+<text x="104" y="546.0" text-anchor="end" font-size="12.5" font-weight="600" fill="#475569">98.50% (150)</text>
+<line x1="114" y1="464.9" x2="1312" y2="464.9" stroke="#e2e8f0" stroke-width="1"/>
+<text x="104" y="469.4" text-anchor="end" font-size="12.5" font-weight="600" fill="#475569">99.00% (100)</text>
+<line x1="114" y1="333.9" x2="1312" y2="333.9" stroke="#e2e8f0" stroke-width="1"/>
+<text x="104" y="338.4" text-anchor="end" font-size="12.5" font-weight="600" fill="#475569">99.50% (50)</text>
+<line x1="114" y1="237.4" x2="1312" y2="237.4" stroke="#e2e8f0" stroke-width="1"/>
+<text x="104" y="241.9" text-anchor="end" font-size="12.5" font-weight="600" fill="#475569">99.70% (30)</text>
+<line x1="114" y1="160.8" x2="1312" y2="160.8" stroke="#e2e8f0" stroke-width="1"/>
+<text x="104" y="165.3" text-anchor="end" font-size="12.5" font-weight="600" fill="#475569">99.80% (20)</text>
+<line x1="114" y1="106.4" x2="1312" y2="106.4" stroke="#e2e8f0" stroke-width="1"/>
+<text x="104" y="110.9" text-anchor="end" font-size="12.5" font-weight="600" fill="#475569">99.85% (15)</text>
+<line x1="114" y1="72" x2="114" y2="638" stroke="#94a3b8" stroke-width="1.5"/>
+<line x1="114" y1="638" x2="1312" y2="638" stroke="#94a3b8" stroke-width="1.5"/>
+<polyline points="180.4,575.9 398.2,541.5 398.2,351.9" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4,4"/>
+<line x1="660.3" y1="434.2" x2="840.6" y2="434.2" stroke="#64748b" stroke-width="1.4" stroke-dasharray="3,3"/>
+<polyline points="387.5,249.6 474.2,224.4 558.6,210.4" fill="none" stroke="#0d9488" stroke-width="3.2" stroke-linejoin="round"/>
+<polyline points="655.9,243.6 1171.3,140.9" fill="none" stroke="#0f8a5f" stroke-width="2.6"/>
+<polyline points="969.6,249.6 1131.1,170.0 1183.5,130.1" fill="none" stroke="#dc2626" stroke-width="2.4" stroke-dasharray="7,5"/>
+<polygon points="180.4,569.4 186.9,575.9 180.4,582.4 173.9,575.9" fill="#64748b" stroke="#fff" stroke-width="1.4"/>
+<text x="180.4" y="594.9" font-size="11.5" font-weight="600" fill="#475569">Sub-1K MLP (~1–3 KB) · ~98.2%</text>
+<polygon points="398.2,535.0 404.7,541.5 398.2,548.0 391.7,541.5" fill="#64748b" stroke="#fff" stroke-width="1.4"/>
+<text x="409.2" y="545.5" font-size="11.5" font-weight="600" fill="#475569">TinyML INT8 MLP (~8 KB) · ~98.5%</text>
+<polygon points="398.2,345.4 404.7,351.9 398.2,358.4 391.7,351.9" fill="#64748b" stroke="#fff" stroke-width="1.4"/>
+<text x="409.2" y="355.9" font-size="12" font-weight="700" fill="#334155">Compact Micro-CNN (~8 KB) · ~99.45%</text>
+<polygon points="590.2,438.0 597.2,445.0 590.2,452.0 583.2,445.0" fill="#0284c7" stroke="#fff" stroke-width="1.4"/>
+<text x="580.2" y="465.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0369a1">TFLite Micro INT8 CNN</text>
+<text x="580.2" y="479.0" text-anchor="middle" font-size="11" font-weight="600" fill="#0369a1">~35 KB wt (124 KB all-in) · ~99.1%</text>
+<polygon points="660.3,427.7 666.8,434.2 660.3,440.7 653.8,434.2" fill="#475569" stroke="#fff" stroke-width="1.4"/>
+<text x="670.3" y="423.2" font-size="11.5" font-weight="700" fill="#334155">LeNet-5 (INT8 ~60 KB)</text>
+<polygon points="840.6,427.2 847.6,434.2 840.6,441.2 833.6,434.2" fill="#475569" stroke="#fff" stroke-width="1.4"/>
+<text x="851.6" y="438.2" font-size="12" font-weight="700" fill="#334155">LeNet-5 FP32 (~240 KB · ~99.15%)</text>
+<polygon points="726.7,538.2 733.7,545.2 726.7,552.2 719.7,545.2" fill="#9333ea" stroke="#fff" stroke-width="1.4"/>
+<text x="726.7" y="523.2" text-anchor="middle" font-size="11.8" font-weight="700" fill="#7e22ce">DiffLogic (NeurIPS &apos;22)</text>
+<text x="726.7" y="536.2" text-anchor="middle" font-size="11" font-weight="600" fill="#7e22ce">~100 KB C · 98.47%</text>
+<polygon points="380.6,269.0 388.6,277.0 380.6,285.0 372.6,277.0" fill="#2563eb" stroke="#fff" stroke-width="1.6"/>
+<text x="392.6" y="291.0" font-size="12" font-weight="700" fill="#1d4ed8">Tardigrade-Pure (7.0 KB · 99.63%)</text>
+<circle cx="387.5" cy="249.6" r="7" fill="#ea580c" stroke="#fff" stroke-width="1.8"/>
+<text x="377.5" y="253.6" text-anchor="end" font-size="12" font-weight="800" fill="#c2410c">S1: 7.4 KB · 99.68%</text>
+<circle cx="536.2" cy="231.0" r="5.5" fill="#fb923c" stroke="#c2410c" stroke-width="1.5"/>
+<circle cx="655.9" cy="243.6" r="6.5" fill="#0f8a5f" stroke="#fff" stroke-width="1.6"/>
+<text x="666.9" y="258.6" font-size="12" font-weight="700" fill="#065f46">Zebra-v3 (58 KB · 99.69%)</text>
+<rect x="963.6" y="243.6" width="12" height="12" rx="2" fill="#dc2626" stroke="#fff" stroke-width="1.6"/>
+<text x="969.6" y="271.6" text-anchor="middle" font-size="12" font-weight="800" fill="#b91c1c">Efficient-CapsNet</text>
+<text x="969.6" y="286.6" text-anchor="middle" font-size="11.5" font-weight="600" fill="#b91c1c">647 KB · 99.68%</text>
+<rect x="1125.1" y="164.0" width="12" height="12" rx="2" fill="#dc2626" stroke="#fff" stroke-width="1.6"/>
+<text x="1143.1" y="174.0" font-size="11.5" font-weight="700" fill="#b91c1c">An et al. (M5) · 2.24 MB · 99.79%*</text>
+<circle cx="1171.3" cy="140.9" r="13" fill="#0f8a5f" opacity="0.18"/>
+<polygon points="1171.3,130.9 1173.9,137.3 1180.8,137.8 1175.5,142.3 1177.1,149.0 1171.3,145.4 1165.4,149.0 1167.0,142.3 1161.7,137.8 1168.6,137.3" fill="#0f8a5f" stroke="#fff" stroke-width="1.3"/>
+<text x="1155.3" y="136.9" text-anchor="end" font-size="12" font-weight="800" fill="#065f46">Zebra-v5 (8-view) · 3.05 MB · 99.82%</text>
+<rect x="1177.5" y="124.1" width="12" height="12" rx="2" fill="#dc2626" stroke="#fff" stroke-width="1.6"/>
+<text x="1194.5" y="128.1" font-size="11.5" font-weight="800" fill="#b91c1c">Byerly HVC</text>
+<text x="1194.5" y="142.1" font-size="11" font-weight="600" fill="#b91c1c">3.35 MB · 99.83%*</text>
+<line x1="474.2" y1="224.4" x2="460.2" y2="188.4" stroke="#0d9488" stroke-width="1.6"/>
+<g transform="translate(448.2,166.4)">
+  <ellipse cx="0" cy="0" rx="38" ry="25" fill="#ccfbf1" fill-opacity="0.50" stroke="#0d9488" stroke-width="2.0"/>
+  <ellipse cx="0" cy="0" rx="34" ry="21" fill="#f0fdfa" fill-opacity="0.88" stroke="#14b8a6" stroke-width="1.2" stroke-dasharray="4,2.5"/>
+  <path d="M -11 -2 Q 0 -9 11 2" fill="none" stroke="#0d9488" stroke-width="1.3" stroke-dasharray="2.5,2" opacity="0.8"/>
+<g transform="translate(-13.0,-3.0) scale(0.310)">
+  <ellipse cx="0" cy="24" rx="34" ry="5.5" fill="#fed7aa" opacity="0.50"/>
+  <g fill="#f97316" stroke="#9a3412" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M -22 10 L -26 21 L -20 22 L -16 12 Z"/>
+    <path d="M -8 12 L -10 23 L -4 23 L -2 13 Z"/>
+    <path d="M 8 12 L 6 23 L 12 23 L 14 12 Z"/>
+    <path d="M 22 10 L 23 20 L 29 19 L 27 9 Z"/>
+  </g>
+  <rect x="-34" y="-16" width="66" height="32" rx="16" fill="#fb923c" stroke="#9a3412" stroke-width="2.4"/>
+  <path d="M -14 -14 Q -10 0 -14 14" fill="none" stroke="#c2410c" stroke-width="1.8" opacity="0.65"/>
+  <path d="M 2 -15 Q 6 0 2 15" fill="none" stroke="#c2410c" stroke-width="1.8" opacity="0.65"/>
+  <path d="M 18 -14 Q 21 0 18 14" fill="none" stroke="#c2410c" stroke-width="1.8" opacity="0.65"/>
+  <ellipse cx="-2" cy="-8" rx="22" ry="4.5" fill="#ffedd5" opacity="0.55"/>
+  <ellipse cx="32" cy="1" rx="7.5" ry="6.5" fill="#fdba74" stroke="#9a3412" stroke-width="2.2"/>
+  <circle cx="35.5" cy="1" r="2.6" fill="#9a3412"/>
+  <circle cx="23" cy="-5.5" r="2.4" fill="#0f172a"/>
+  <circle cx="23.8" cy="-6.3" r="0.8" fill="#ffffff"/>
+</g>
+<g transform="translate(13.0,5.0) scale(0.290)">
+  <ellipse cx="0" cy="24" rx="34" ry="5.5" fill="#bfdbfe" opacity="0.50"/>
+  <g fill="#3b82f6" stroke="#1e3a8a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M -22 10 L -26 21 L -20 22 L -16 12 Z"/>
+    <path d="M -8 12 L -10 23 L -4 23 L -2 13 Z"/>
+    <path d="M 8 12 L 6 23 L 12 23 L 14 12 Z"/>
+    <path d="M 22 10 L 23 20 L 29 19 L 27 9 Z"/>
+  </g>
+  <rect x="-34" y="-16" width="66" height="32" rx="16" fill="#60a5fa" stroke="#1e3a8a" stroke-width="2.4"/>
+  <path d="M -14 -14 Q -10 0 -14 14" fill="none" stroke="#1d4ed8" stroke-width="1.8" opacity="0.65"/>
+  <path d="M 2 -15 Q 6 0 2 15" fill="none" stroke="#1d4ed8" stroke-width="1.8" opacity="0.65"/>
+  <path d="M 18 -14 Q 21 0 18 14" fill="none" stroke="#1d4ed8" stroke-width="1.8" opacity="0.65"/>
+  <ellipse cx="-2" cy="-8" rx="22" ry="4.5" fill="#dbeafe" opacity="0.55"/>
+  <ellipse cx="32" cy="1" rx="7.5" ry="6.5" fill="#93c5fd" stroke="#1e3a8a" stroke-width="2.2"/>
+  <circle cx="35.5" cy="1" r="2.6" fill="#1e3a8a"/>
+  <circle cx="23" cy="-5.5" r="2.4" fill="#0f172a"/>
+  <circle cx="23.8" cy="-6.3" r="0.8" fill="#ffffff"/>
+</g>
+</g>
+<circle cx="474.2" cy="224.4" r="12" fill="#0d9488" opacity="0.20"/>
+<polygon points="474.2,215.4 476.7,221.0 482.8,221.6 478.2,225.7 479.5,231.7 474.2,228.6 468.9,231.7 470.2,225.7 465.7,221.6 471.7,221.0" fill="#0d9488" stroke="#fff" stroke-width="1.4"/>
+<text x="128.0" y="114.4" font-size="13" font-weight="800" fill="#0f766e">v3.0 Cascade-15K (2-Brain L1)</text>
+<text x="128.0" y="130.4" font-size="11.8" font-weight="700" fill="#0f766e">14.4 KB · 99.72% (28 err) · ~128 µs</text>
+<line x1="558.6" y1="210.4" x2="606.6" y2="174.4" stroke="#7c3aed" stroke-width="1.6"/>
+<g transform="translate(632.6,154.4)">
+  <ellipse cx="0" cy="0" rx="48" ry="29" fill="#ccfbf1" fill-opacity="0.50" stroke="#0d9488" stroke-width="2.0"/>
+  <ellipse cx="0" cy="0" rx="44" ry="25" fill="#f0fdfa" fill-opacity="0.88" stroke="#14b8a6" stroke-width="1.2" stroke-dasharray="4,2.5"/>
+  <path d="M -16 -5 Q 0 -13 16 -4 M -14 6 Q 0 13 15 4" fill="none" stroke="#0d9488" stroke-width="1.2" stroke-dasharray="2.5,2" opacity="0.8"/>
+<g transform="translate(-19.0,-5.0) scale(0.270)">
+  <ellipse cx="0" cy="24" rx="34" ry="5.5" fill="#fed7aa" opacity="0.50"/>
+  <g fill="#f97316" stroke="#9a3412" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M -22 10 L -26 21 L -20 22 L -16 12 Z"/>
+    <path d="M -8 12 L -10 23 L -4 23 L -2 13 Z"/>
+    <path d="M 8 12 L 6 23 L 12 23 L 14 12 Z"/>
+    <path d="M 22 10 L 23 20 L 29 19 L 27 9 Z"/>
+  </g>
+  <rect x="-34" y="-16" width="66" height="32" rx="16" fill="#fb923c" stroke="#9a3412" stroke-width="2.4"/>
+  <path d="M -14 -14 Q -10 0 -14 14" fill="none" stroke="#c2410c" stroke-width="1.8" opacity="0.65"/>
+  <path d="M 2 -15 Q 6 0 2 15" fill="none" stroke="#c2410c" stroke-width="1.8" opacity="0.65"/>
+  <path d="M 18 -14 Q 21 0 18 14" fill="none" stroke="#c2410c" stroke-width="1.8" opacity="0.65"/>
+  <ellipse cx="-2" cy="-8" rx="22" ry="4.5" fill="#ffedd5" opacity="0.55"/>
+  <ellipse cx="32" cy="1" rx="7.5" ry="6.5" fill="#fdba74" stroke="#9a3412" stroke-width="2.2"/>
+  <circle cx="35.5" cy="1" r="2.6" fill="#9a3412"/>
+  <circle cx="23" cy="-5.5" r="2.4" fill="#0f172a"/>
+  <circle cx="23.8" cy="-6.3" r="0.8" fill="#ffffff"/>
+</g>
+<g transform="translate(-12.0,10.0) scale(0.250)">
+  <ellipse cx="0" cy="24" rx="34" ry="5.5" fill="#bfdbfe" opacity="0.50"/>
+  <g fill="#3b82f6" stroke="#1e3a8a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M -22 10 L -26 21 L -20 22 L -16 12 Z"/>
+    <path d="M -8 12 L -10 23 L -4 23 L -2 13 Z"/>
+    <path d="M 8 12 L 6 23 L 12 23 L 14 12 Z"/>
+    <path d="M 22 10 L 23 20 L 29 19 L 27 9 Z"/>
+  </g>
+  <rect x="-34" y="-16" width="66" height="32" rx="16" fill="#60a5fa" stroke="#1e3a8a" stroke-width="2.4"/>
+  <path d="M -14 -14 Q -10 0 -14 14" fill="none" stroke="#1d4ed8" stroke-width="1.8" opacity="0.65"/>
+  <path d="M 2 -15 Q 6 0 2 15" fill="none" stroke="#1d4ed8" stroke-width="1.8" opacity="0.65"/>
+  <path d="M 18 -14 Q 21 0 18 14" fill="none" stroke="#1d4ed8" stroke-width="1.8" opacity="0.65"/>
+  <ellipse cx="-2" cy="-8" rx="22" ry="4.5" fill="#dbeafe" opacity="0.55"/>
+  <ellipse cx="32" cy="1" rx="7.5" ry="6.5" fill="#93c5fd" stroke="#1e3a8a" stroke-width="2.2"/>
+  <circle cx="35.5" cy="1" r="2.6" fill="#1e3a8a"/>
+  <circle cx="23" cy="-5.5" r="2.4" fill="#0f172a"/>
+  <circle cx="23.8" cy="-6.3" r="0.8" fill="#ffffff"/>
+</g>
+<g transform="translate(16.0,1.0) scale(0.330)">
+  <ellipse cx="0" cy="24" rx="34" ry="5.5" fill="#ddd6fe" opacity="0.50"/>
+  <g fill="#8b5cf6" stroke="#4c1d95" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M -22 10 L -26 21 L -20 22 L -16 12 Z"/>
+    <path d="M -8 12 L -10 23 L -4 23 L -2 13 Z"/>
+    <path d="M 8 12 L 6 23 L 12 23 L 14 12 Z"/>
+    <path d="M 22 10 L 23 20 L 29 19 L 27 9 Z"/>
+  </g>
+  <rect x="-34" y="-16" width="66" height="32" rx="16" fill="#a78bfa" stroke="#4c1d95" stroke-width="2.4"/>
+  <path d="M -14 -14 Q -10 0 -14 14" fill="none" stroke="#6d28d9" stroke-width="1.8" opacity="0.65"/>
+  <path d="M 2 -15 Q 6 0 2 15" fill="none" stroke="#6d28d9" stroke-width="1.8" opacity="0.65"/>
+  <path d="M 18 -14 Q 21 0 18 14" fill="none" stroke="#6d28d9" stroke-width="1.8" opacity="0.65"/>
+  <ellipse cx="-2" cy="-8" rx="22" ry="4.5" fill="#ede9fe" opacity="0.55"/>
+  <ellipse cx="32" cy="1" rx="7.5" ry="6.5" fill="#c4b5fd" stroke="#4c1d95" stroke-width="2.2"/>
+  <circle cx="35.5" cy="1" r="2.6" fill="#4c1d95"/>
+  <circle cx="23" cy="-5.5" r="2.4" fill="#0f172a"/>
+  <circle cx="23.8" cy="-6.3" r="0.8" fill="#ffffff"/>
+</g>
+</g>
+<circle cx="558.6" cy="210.4" r="12" fill="#7c3aed" opacity="0.22"/>
+<polygon points="558.6,200.9 561.2,206.8 567.6,207.4 562.8,211.7 564.2,218.1 558.6,214.8 553.0,218.1 554.4,211.7 549.6,207.4 556.0,206.8" fill="#7c3aed" stroke="#fff" stroke-width="1.4"/>
+<text x="686.6" y="146.4" font-size="13" font-weight="800" fill="#5b21b6">v3.0 Cascade-27K (3-Brain L1)</text>
+<text x="686.6" y="162.4" font-size="11.8" font-weight="700" fill="#5b21b6">27.5 KB · 99.74% (26 err) · ~127 µs · 99.89% unan.</text>
+<rect x="894" y="472" width="402" height="152" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" filter="url(#card-shadow)"/>
+<polygon points="918.0,488.0 920.2,492.9 925.6,493.5 921.6,497.2 922.7,502.5 918.0,499.8 913.3,502.5 914.4,497.2 910.4,493.5 915.8,492.9" fill="#0d9488"/>
+<text x="936" y="500" font-size="12.5" font-weight="800" fill="#0f766e">v3.0 L1 Cascades (2 or 3 Tardigrades, Pure C99)</text>
+<circle cx="918" cy="522" r="6" fill="#ea580c"/>
+<text x="936" y="526" font-size="12" font-weight="600" fill="#334155">Tardigrade v2.0 Single / Cascade-23K (Pure C99)</text>
+<polygon points="918.0,542.0 924.0,548.0 918.0,554.0 912.0,548.0" fill="#0284c7" stroke="#fff" stroke-width="1.4"/>
+<text x="936" y="552" font-size="12" font-weight="600" fill="#334155">Classic Embedded / Logic Baselines (LeNet-5, TFLM, DiffLogic)</text>
+<line x1="908" y1="576" x2="928" y2="576" stroke="#0f8a5f" stroke-width="2.6"/>
+<text x="936" y="580" font-size="12" font-weight="600" fill="#334155">Zebra-MNIST (FP32)</text>
+<line x1="908" y1="602" x2="928" y2="602" stroke="#dc2626" stroke-width="2.4" stroke-dasharray="6,4"/>
+<text x="936" y="606" font-size="12" font-weight="600" fill="#334155">Published SOTA Baselines (FP32, *single-model)</text>
+<text x="713.0" y="698" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a">Learned Model Weights in Bytes (log scale)</text>
+<text x="16" y="355.0" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a" transform="rotate(-90 16 355.0)">MNIST Accuracy % (log error scale, errors / 10k)</text>
+<text x="114" y="724" font-size="11.5" fill="#64748b">Log-log plot: model size (1 KB = 1,000 B) vs. inverted error rate. ProtoNN (16–64 KB, ~95.9%–96.5%) sits below the 98.0% floor. *Published single-model accuracy.</text>
 </svg>

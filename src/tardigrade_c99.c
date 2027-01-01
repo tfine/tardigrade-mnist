@@ -2070,3 +2070,83 @@ void tg_bench_cascade_b1_c99(
     free(col_scratch);
     free(act_scratch);
 }
+
+/* =========================================================================
+ * 5. v3.0 Pure15K Raw-Pixel Orthogonal Organ (0 B Geometry Frontend, 13.1 KB NF4)
+ * ========================================================================= */
+
+static void tg_add_bias_relu(float *x, int C, int HW, const float *b) {
+    for (int c = 0; c < C; ++c) {
+        float *xc = x + (size_t)c * HW;
+        float bc = b[c];
+        for (int i = 0; i < HW; ++i) {
+            float v = xc[i] + bc;
+            xc[i] = v > 0.0f ? v : 0.0f;
+        }
+    }
+}
+
+void tg_forward_pure15k_single_c99(
+    const float *raw_img,
+    const float *arena,
+    float *col_scratch, /* >= 32 * 9 * 121 = 34,848 floats */
+    float *out_logits
+) {
+    float xn[NPIX];
+    const float inv_std = 1.0f / 0.3081f;
+    for (int i = 0; i < NPIX; ++i) xn[i] = (raw_img[i] - 0.1307f) * inv_std;
+
+    const float *p = arena;
+    const float *w0 = p; p += 16 * 1 * 9;   const float *b0 = p; p += 16;
+    const float *w1 = p; p += 24 * 16 * 9;  const float *b1 = p; p += 24;
+    const float *w2 = p; p += 32 * 24 * 9;  const float *b2 = p; p += 32;
+    const float *w3 = p; p += 40 * 32 * 9;  const float *b3 = p; p += 40;
+    const float *fc_w = p; p += 10 * 80;    const float *fc_b = p;
+
+    float h0[16 * 784], h1[24 * 676], p1[24 * 169], h2[32 * 121], h3[40 * 81];
+    tg_conv2d_nchw(xn, w0, h0, col_scratch, 1, 16, 28, 3, 1, 1);
+    tg_add_bias_relu(h0, 16, 784, b0);
+    tg_conv2d_nchw(h0, w1, h1, col_scratch, 16, 24, 28, 3, 1, 0);
+    tg_add_bias_relu(h1, 24, 676, b1);
+    tg_pool2x2(h1, p1, 24, 26, 0); /* MaxPool 2x2 -> 13x13 */
+    tg_conv2d_nchw(p1, w2, h2, col_scratch, 24, 32, 13, 3, 1, 0);
+    tg_add_bias_relu(h2, 32, 121, b2);
+    tg_conv2d_nchw(h2, w3, h3, col_scratch, 32, 40, 11, 3, 1, 0);
+    tg_add_bias_relu(h3, 40, 81, b3);
+
+    float feat[80];
+    for (int c = 0; c < 40; ++c) {
+        const float *hc = h3 + c * 81;
+        float s = 0.0f, mx = hc[0];
+        for (int i = 0; i < 81; ++i) {
+            s += hc[i];
+            if (hc[i] > mx) mx = hc[i];
+        }
+        feat[c] = s * (1.0f / 81.0f);
+        feat[40 + c] = mx;
+    }
+    tg_linear(feat, 80, 10, fc_w, fc_b, out_logits);
+}
+
+void tg_infer_pure15k_batch_c99(const float *raw_imgs, int N, const float *arena, float *out_logits) {
+    float *col_scratch = (float *)malloc(sizeof(float) * 65536);
+    for (int i = 0; i < N; ++i) {
+        tg_forward_pure15k_single_c99(raw_imgs + (size_t)i * NPIX, arena, col_scratch, out_logits + (size_t)i * 10);
+    }
+    free(col_scratch);
+}
+
+void tg_bench_pure15k_b1_c99(const float *raw_imgs, int N, int warmup, const float *arena, double *out_us, float *out_logits) {
+    tg_pin_interactive_qos();
+    float *col_scratch = (float *)malloc(sizeof(float) * 65536);
+    float lg[10];
+    for (int i = 0; i < warmup && i < N; ++i) {
+        tg_forward_pure15k_single_c99(raw_imgs + (size_t)i * NPIX, arena, col_scratch, lg);
+    }
+    for (int i = 0; i < N; ++i) {
+        double t0 = tg_now_us();
+        tg_forward_pure15k_single_c99(raw_imgs + (size_t)i * NPIX, arena, col_scratch, out_logits + (size_t)i * 10);
+        out_us[i] = tg_now_us() - t0;
+    }
+    free(col_scratch);
+}
