@@ -8,7 +8,7 @@ To the best of our knowledge, `tardigrade-mnist v3.0` sets the **size-vs-accurac
 
 ## Why Build AI Like a Tardigrade?
 
-Real tardigrades ("water bears") are microscopic organisms famous for surviving extreme conditions that wipe out much larger animals. Today's mainstream AI builds one giant black-box model with millions or billions of weights, heavy software stacks, and confident guesses even on nonsense inputs.
+Real tardigrades ("water bears") are microscopic organisms famous for surviving extreme conditions that wipe out much larger animals. Today's overwhelmingly dominant AI recipe builds **one giant black-box model**: pour millions or billions of learned weights into a single network, force it to re-learn basic geometry from scratch, run it on heavy software stacks, and let it output a confident guess even when fed nonsense. Ironically, however, the engineering intelligence embedded in today's large AI systems may now enable humanity and AI, working together, to shift toward a new paradigm that serves the shared interests of both. This bottom-up paradigm has critical implications for alignment research because capable AI systems can become deterministic, more amenable to controlled experiments, and far more comprehensible outside of inscrutable, large matrices.
 
 **`tardigrade-mnist`** (by **Todd Fine and Gemini AI**, inspired by [`zebra-mnist`](https://github.com/MaximeRivest/zebra-mnist)) explores the opposite path on the classic `28×28` handwritten-digit benchmark **MNIST**:
 
