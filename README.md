@@ -13,9 +13,10 @@ Real tardigrades ("water bears") are microscopic organisms famous for surviving 
 **`tardigrade-mnist`** (by **Todd Fine and Gemini AI**, inspired by [`zebra-mnist`](https://github.com/MaximeRivest/zebra-mnist)) explores the opposite path on the classic `28×28` handwritten-digit benchmark **MNIST**:
 
 1. **Let exact math do what math already knows.** Centuries-old geometry (straightening tilted strokes, measuring thickness, finding closed loops) takes zero learned weights — freeing the neural models to be **`24×` to `45×` smaller** while focusing strictly on messy human handwriting.
-2. **Small diverse brains beat one bigger solo guesser.**
-   - **`Cascade-15K` (`14.4 KB`, `99.72%` / `28` misses, `~128 µs`):** A fast `7.4 KB` geometry brain reads `96.2%` of clear digits on its own and wakes a `7.0 KB` raw-pixel partner only on the ambiguous `3.8%`. It is **`45×` smaller than `Efficient-CapsNet` (`647 KB`, `99.68%`)** with fewer errors, and reads **real U.S. Postal Service zip codes at `98.01%`** (vs. `91.58%` for `Efficient-CapsNet`).
-   - **`Cascade-27K` (`27.5 KB`, `99.74%` / `26` misses, `~127 µs`):** Adds a third, architecturally distinct `13.1 KB` raw-pixel specialist that wakes on just **`0.7%`** of digits — breaking past the `28`-miss ceiling of much larger models while staying comfortably inside `32 KB` L1 cache.
+2. **Small diverse brains beat one bigger solo guesser — using a "cascade" (multi-step handoff).**  
+   A **cascade** means reading easy digits with the smallest, fastest brain first, and only waking a second or third specialist brain on the few percent of messy, ambiguous scribbles. Our first-pass reader is **`S1`** ("Stage 1"), a `7.4 KB` geometry-assisted brain:
+   - **`Cascade-15K` (`14.4 KB`, `99.72%` / `28` misses, `~128 µs`):** `S1` reads `96.2%` of clear digits on its own and wakes a `7.0 KB` raw-pixel partner (`Pure`) only on the ambiguous `3.8%`. It is **`45×` smaller than `Efficient-CapsNet` (`647 KB`, `99.68%`)** with fewer errors, and reads **real U.S. Postal Service zip codes at `98.01%`** (vs. `91.58%` for `Efficient-CapsNet`).
+   - **`Cascade-27K` (`27.5 KB`, `99.74%` / `26` misses, `~127 µs`):** Adds a third, architecturally distinct `13.1 KB` raw-pixel specialist (`Pure15K`) that wakes on just **`0.7%`** of digits — breaking past the `28`-miss ceiling of much larger models while staying comfortably inside `32 KB` L1 cache.
    - **High-trust unanimous mode (`99.89%`):** When all three brains agree (`99.27%` of digits), accuracy reaches **`99.89%` (`11` misses out of `9,927`)** — right at the ~15-digit floor where human labelers themselves disagreed — while flagging the remaining `0.7%` of ambiguous scribbles for review.
 3. **Refuse to bluff, and survive damage.** Every model file is checked byte-for-byte on startup; blank pages, ink blots, and tampered files trigger an immediate refusal instead of a hallucinated guess. Even if one brain is completely sabotaged (`0%` accuracy alone), the remaining two outvote it and hold **`99.68%`**.
 4. **Runs unplugged in one `55 KB` C program.** Works offline across `Apple`, `Intel`, `AMD`, `ARM`, `RISC-V`, and web browsers with zero PyTorch or TensorFlow required.
@@ -31,7 +32,7 @@ Real tardigrades ("water bears") are microscopic organisms famous for surviving 
 | **`v3.0 Cascade-15K`** (`S1 + Pure`) | **`14.4 KB`** | **`99.72%`** (`28`) | **`~128 µs`** | **`98.01%`** real USPS mail (`45×` smaller than CapsNet) |
 | **`v3.0 Cascade-27K`** (`S1 + Pure + Pure15K`) | **`27.5 KB`** | **`99.74%`** (`26`) | **`~127 µs`** | **`99.89%`** unanimous (`11` misses / `9,927` digits) |
 | `v2.0 Cascade-23K` (`S1 + S2`) | `23.1 KB` | `99.71%` (`29`) | `135 µs` | Prior release |
-| `Tardigrade-S1` (solo) | `7.4 KB` | `99.68%` (`32`) | `123 µs` | Fast solo brain |
+| `Tardigrade-S1` (Stage 1, solo) | `7.4 KB` | `99.68%` (`32`) | `123 µs` | Fast first-pass geometry brain |
 | `Tardigrade-Pure` (solo, raw pixels) | `7.0 KB` | `99.63%` (`37`) | `131 µs` | Zero geometry preprocessing |
 | *Ref:* `Zebra-v3` | `58.0 KB` | `99.69%` (`31`) | `330 µs` | FP32 |
 | *Ref:* `Efficient-CapsNet` | `647 KB` | `99.68%` (`32`) | `914 µs` | `91.58%` real USPS mail |
